@@ -11,6 +11,7 @@ class EventoEditorial(models.Model):
         OBSERVACION = "observacion", "Solicitud de correcciones"
         APROBACION = "aprobacion", "Aprobación y publicación"
         RETIRO = "retiro", "Retiro de publicación"
+        ELIMINACION = "eliminacion", "Eliminación de versión"
         IMPORTACION = "importacion", "Importación inicial"
 
     atractivo = models.ForeignKey(

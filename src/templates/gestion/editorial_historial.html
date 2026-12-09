@@ -77,6 +77,12 @@
           </form>
         {% endif %}
 
+        {% if es_administrador and not atractivo.publicado %}
+          <a class="button button-light g-btn-danger" href="{% url 'atractivo_eliminar' atractivo.pk %}">
+            Eliminar ficha
+          </a>
+        {% endif %}
+
       </div>
 
       <p class="g-hint">

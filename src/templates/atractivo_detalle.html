@@ -1,0 +1,265 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta
+    name="description"
+    content="{{ atractivo.descripcion|striptags|truncatewords:28 }}"
+  />
+
+  <meta name="theme-color" content="#263b32" />
+
+  <title>{{ atractivo.nombre }} | Atractivos de Casablanca</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="{% static 'css/base.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/atractivos.css' %}?v=2" />
+</head>
+
+<body>
+
+  <!-- NAVEGACIÓN -->
+
+  <header class="site-header">
+
+    <a
+      class="brand"
+      href="{% url 'inicio' %}"
+      aria-label="Casablanca, inicio"
+      data-i18n-attr="aria-label:nav.home"
+    >
+      CASABLANCA<span>CHILE</span>
+    </a>
+
+    <button
+      class="menu-toggle"
+      aria-expanded="false"
+      aria-controls="main-nav"
+      aria-label="Abrir menú"
+      data-i18n-attr="aria-label:nav.open"
+    >
+      <span></span>
+      <span></span>
+    </button>
+
+    <nav
+      id="main-nav"
+      class="main-nav"
+      aria-label="Navegación principal"
+      data-i18n-attr="aria-label:nav.main"
+    >
+      <a href="{% url 'vinas' %}" data-i18n="nav.wines">Valle y viñas</a>
+      <a href="{% url 'atractivos' %}" aria-current="page" data-i18n="nav.attractions">Atractivos</a>
+      <a href="{% url 'historia' %}" data-i18n="nav.history">Historia</a>
+      <a href="{% url 'quintay' %}" data-i18n="nav.quintay">Quintay</a>
+      <a href="{% url 'como_llegar' %}" data-i18n="nav.directions">Cómo llegar</a>
+      <a href="{% url 'noticias' %}" data-i18n="nav.news">Noticias</a>
+
+      <div class="language-control">
+        <label for="language-switcher" data-i18n="language.label">
+          Idioma
+        </label>
+
+        <select
+          id="language-switcher"
+          data-language-switcher
+          data-i18n-attr="aria-label:language.label"
+        >
+          <option value="es" data-i18n="language.spanish">Español</option>
+          <option value="en" data-i18n="language.english">English</option>
+          <option value="pt" data-i18n="language.portuguese">Português</option>
+          <option value="fr" data-i18n="language.french">Français</option>
+        </select>
+      </div>
+    </nav>
+
+  </header>
+
+
+  <main>
+
+    <!-- PORTADA DEL ATRACTIVO -->
+
+    <section class="inner-hero attractions-hero attraction-hero">
+
+      {% with portada=atractivo.imagen_portada %}
+        {% if portada %}
+          <img
+            class="inner-hero-image"
+            src="{{ portada.imagen.url }}"
+            alt="{{ portada.texto_alternativo|default:atractivo.nombre }}"
+            fetchpriority="high"
+          />
+        {% endif %}
+      {% endwith %}
+
+      <div class="inner-hero-shade"></div>
+
+      <div class="inner-hero-content">
+
+        <span class="eyebrow light">{{ atractivo.categoria.nombre|upper }}</span>
+
+        <h1>{{ atractivo.nombre }}</h1>
+
+        <p>
+          <span class="attraction-hero-location">{{ atractivo.get_zona_display }}</span>
+          <span aria-hidden="true">·</span>
+          <span>Casablanca, Chile</span>
+        </p>
+
+      </div>
+
+    </section>
+
+
+    <!-- FICHA -->
+
+    <div class="attraction-profile">
+
+      <a class="attraction-profile-back" href="{% url 'atractivos' %}">
+        <span aria-hidden="true">←</span>
+        <span>Volver a atractivos</span>
+      </a>
+
+      <div class="attraction-profile-layout">
+
+        <div class="attraction-profile-main">
+
+          <p class="attraction-profile-lede">{{ atractivo.descripcion|linebreaksbr }}</p>
+
+          {% for seccion in atractivo.secciones.all %}
+            <div class="attraction-profile-section">
+              <h2>{{ seccion.titulo }}</h2>
+              <p>{{ seccion.contenido|linebreaksbr }}</p>
+            </div>
+          {% endfor %}
+
+        </div>
+
+        <aside class="attraction-profile-aside">
+
+          <div class="attraction-profile-card">
+
+            <h2>Información</h2>
+
+            <dl class="attraction-profile-facts">
+
+              <dt>Categoría</dt>
+              <dd>{{ atractivo.categoria.nombre }}</dd>
+
+              <dt>Zona</dt>
+              <dd>{{ atractivo.get_zona_display }}</dd>
+
+              {% if atractivo.direccion %}
+                <dt>Dirección</dt>
+                <dd>{{ atractivo.direccion }}</dd>
+              {% endif %}
+
+            </dl>
+
+            {% if atractivo.direccion %}
+              <a
+                class="button button-dark attraction-profile-map"
+                href="https://www.google.com/maps/search/?api=1&query={{ atractivo.direccion|urlencode }}"
+                target="_blank"
+                rel="noopener"
+              >
+                <span>Cómo llegar</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            {% endif %}
+
+          </div>
+
+          {% if atractivo.recomendaciones.all %}
+            <div class="attraction-profile-card attraction-profile-rules">
+
+              <h2>Recomendaciones</h2>
+
+              <ol>
+                {% for recomendacion in atractivo.recomendaciones.all %}
+                  <li>{{ recomendacion.texto }}</li>
+                {% endfor %}
+              </ol>
+
+            </div>
+          {% endif %}
+
+        </aside>
+
+      </div>
+
+    </div>
+
+  </main>
+
+
+  <!-- PIE DE PÁGINA -->
+
+  <footer class="site-footer">
+
+    <div class="footer-top">
+
+      <a
+        class="brand brand-footer"
+        href="{% url 'inicio' %}"
+        aria-label="Casablanca, inicio"
+        data-i18n-attr="aria-label:nav.home"
+      >
+        CASABLANCA<span>CHILE</span>
+      </a>
+
+      <p data-i18n="footer.description">
+        Historias entre el valle y el mar.
+      </p>
+
+      <nav
+        aria-label="Navegación del pie"
+        data-i18n-attr="aria-label:nav.footer"
+      >
+        {% if user.is_authenticated %}
+          <a href="{% url 'gestion_dashboard' %}"> Panel municipal</a>
+        {% else %}
+          <a href="{% url 'login' %}"> Panel municipal</a>
+        {% endif %}
+        <a href="{% url 'vinas' %}" data-i18n="nav.wines">Valle y viñas</a>
+        <a href="{% url 'atractivos' %}" data-i18n="nav.attractions">Atractivos</a>
+        <a href="{% url 'historia' %}" data-i18n="nav.history">Historia</a>
+        <a href="{% url 'quintay' %}" data-i18n="nav.quintay">Quintay</a>
+        <a href="{% url 'como_llegar' %}" data-i18n="nav.directions">Cómo llegar</a>
+        <a href="{% url 'noticias' %}" data-i18n="nav.news">Noticias</a>
+      </nav>
+
+    </div>
+
+    <div class="footer-bottom">
+
+      <span data-i18n="footer.platform">
+        Plataforma turística de Casablanca
+      </span>
+
+      <span data-i18n="footer.notice">
+        Contenido informativo sujeto a actualización.
+      </span>
+
+    </div>
+
+  </footer>
+
+
+  <script src="{% static 'js/translations.js' %}?v=2"></script>
+  <script src="{% static 'js/i18n.js' %}"></script>
+  <script src="{% static 'js/main.js' %}"></script>
+
+</body>
+</html>

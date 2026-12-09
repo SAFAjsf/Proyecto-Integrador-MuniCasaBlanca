@@ -1,0 +1,44 @@
+{% extends "gestion/base_gestion.html" %}
+
+{% block titulo %}Eliminar borrador{% endblock %}
+
+{% block content %}
+
+  <nav class="g-breadcrumb" aria-label="Ruta de navegación">
+    <a href="{% url 'gestion_atractivos' %}">Atractivos</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'atractivo_editar' version.atractivo_id %}">{{ version.atractivo.nombre }}</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Eliminar borrador</span>
+  </nav>
+
+  <div class="g-page-head">
+    <div>
+      <h1>Eliminar borrador</h1>
+      <p>Versión {{ version.numero_version }} de «{{ version.atractivo.nombre }}».</p>
+    </div>
+  </div>
+
+  <div class="g-card g-dash-block">
+
+    <div class="g-note g-note--warning">
+      <div>
+        <strong>Esta acción no se puede deshacer.</strong>
+        Se eliminarán la versión y sus fotografías, secciones y recomendaciones.
+        La publicación actual del atractivo no se modifica.
+      </div>
+    </div>
+
+    <form method="post" class="g-action-buttons">
+      {% csrf_token %}
+      <button type="submit" class="button button-dark g-btn-danger">
+        Sí, eliminar borrador
+      </button>
+      <a class="button button-light" href="{% url 'version_detalle' version.pk %}">
+        Cancelar
+      </a>
+    </form>
+
+  </div>
+
+{% endblock %}

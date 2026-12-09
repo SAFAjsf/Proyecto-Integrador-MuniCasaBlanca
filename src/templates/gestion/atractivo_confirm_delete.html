@@ -1,15 +1,47 @@
 {% extends "gestion/base_gestion.html" %}
 
+{% block titulo %}Eliminar atractivo{% endblock %}
+
 {% block content %}
-  <h1>Eliminar atractivo</h1>
 
-  <p>
-    ¿Seguro que quieres eliminar <strong>{{ atractivo.nombre }}</strong>?
-  </p>
+  <nav class="g-breadcrumb" aria-label="Ruta de navegación">
+    <a href="{% url 'gestion_atractivos' %}">Atractivos</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'atractivo_editar' atractivo.pk %}">{{ atractivo.nombre }}</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Eliminar atractivo</span>
+  </nav>
 
-  <form method="post">
-    {% csrf_token %}
-    <button type="submit">Sí, eliminar</button>
-    <a href="{% url 'gestion_atractivos' %}">Cancelar</a>
-  </form>
+  <div class="g-page-head">
+    <div>
+      <h1>Eliminar atractivo</h1>
+      <p>Ficha «{{ atractivo.nombre }}».</p>
+    </div>
+  </div>
+
+  <div class="g-card g-dash-block">
+
+    <div class="g-note g-note--warning">
+      <div>
+        <strong>Esta acción no se puede deshacer.</strong>
+        Se eliminará la ficha y todas sus versiones, fotografías, secciones y recomendaciones.
+        {% if atractivo.version_publicada_id %}
+          Esta ficha ya fue publicada anteriormente, así que también se perderá su historial editorial.
+        {% endif %}
+        Solo está disponible para fichas que no estén publicadas actualmente.
+      </div>
+    </div>
+
+    <form method="post" class="g-action-buttons">
+      {% csrf_token %}
+      <button type="submit" class="button button-dark g-btn-danger">
+        Sí, eliminar atractivo
+      </button>
+      <a class="button button-light" href="{% url 'atractivo_editar' atractivo.pk %}">
+        Cancelar
+      </a>
+    </form>
+
+  </div>
+
 {% endblock %}

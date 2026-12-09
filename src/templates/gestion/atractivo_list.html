@@ -4,137 +4,137 @@
 
 {% block content %}
 
-  {% with cantidad=atractivos|length %}
+  <div class="g-page-head">
+    <div>
+      <h1>Atractivos turísticos</h1>
+      <p>Administra el contenido y el historial de versiones de cada ficha.</p>
+    </div>
 
-    <div class="g-page-head">
-      <div>
-        <h1>Atractivos turísticos</h1>
-        <p>Administra el contenido y el historial de versiones de cada ficha.</p>
+    <a class="button button-dark" href="{% url 'atractivo_crear' %}">+ Nuevo atractivo</a>
+  </div>
+
+  <div class="g-toolbar">
+    <form class="g-search" method="get" role="search" aria-label="Filtrar y ordenar atractivos">
+
+      <label class="g-sr" for="filtro-q">Buscar atractivo</label>
+      <input
+        id="filtro-q"
+        type="search"
+        name="q"
+        value="{{ busqueda }}"
+        placeholder="Buscar por nombre, categoría o dirección"
+      >
+
+      <label class="g-sr" for="filtro-zona">Zona</label>
+      <select id="filtro-zona" name="zona">
+        <option value="">Todas las zonas</option>
+        <option value="casablanca"{% if zona == "casablanca" %} selected{% endif %}>Casablanca</option>
+        <option value="quintay"{% if zona == "quintay" %} selected{% endif %}>Quintay</option>
+      </select>
+
+      <label class="g-sr" for="filtro-orden">Ordenar por</label>
+      <select id="filtro-orden" name="orden">
+        <option value="nombre"{% if orden == "nombre" %} selected{% endif %}>Nombre (A–Z)</option>
+        <option value="nombre_desc"{% if orden == "nombre_desc" %} selected{% endif %}>Nombre (Z–A)</option>
+        <option value="zona"{% if orden == "zona" %} selected{% endif %}>Lugar (A–Z)</option>
+        <option value="zona_desc"{% if orden == "zona_desc" %} selected{% endif %}>Lugar (Z–A)</option>
+      </select>
+
+      <button type="submit" class="button button-dark">Filtrar</button>
+
+      {% if busqueda or zona or orden != "nombre" %}
+        <a href="{% url 'gestion_atractivos' %}">Limpiar filtros</a>
+      {% endif %}
+
+    </form>
+  </div>
+
+  <p class="g-results">
+    {% if busqueda or zona %}
+      {{ cantidad }} resultado{{ cantidad|pluralize:"s" }}
+      {% if busqueda %}para «{{ busqueda }}»{% endif %}
+      {% if zona %}en {{ zona|capfirst }}{% endif %}
+    {% else %}
+      {{ cantidad }} atractivo{{ cantidad|pluralize:"s" }} en el catálogo
+    {% endif %}
+  </p>
+
+  {% if cantidad %}
+
+    <section class="g-list-block g-list-block--publicados" aria-labelledby="sec-publicados">
+
+      <div class="g-list-head">
+        <h2 class="g-block-title" id="sec-publicados">Publicados</h2>
+        <span class="g-count g-count--ok">{{ publicados|length }}</span>
       </div>
 
-      <a class="button button-dark" href="{% url 'atractivo_crear' %}">+ Nuevo atractivo</a>
-    </div>
+      <div class="g-card g-card--publicados">
 
-    <div class="g-toolbar">
-      <form class="g-search" method="get" role="search" aria-label="Filtrar atractivos">
+        {% if publicados %}
 
-        <label class="g-sr" for="filtro-q">Buscar atractivo</label>
-        <input
-          id="filtro-q"
-          type="search"
-          name="q"
-          value="{{ busqueda }}"
-          placeholder="Buscar por nombre, categoría o dirección"
-        >
+          <ul class="g-list">
+            {% for atractivo in publicados %}
+              {% include "gestion/_atractivo_item.html" %}
+            {% endfor %}
+          </ul>
 
-        <label class="g-sr" for="filtro-zona">Zona</label>
-        <select id="filtro-zona" name="zona">
-          <option value="">Todas las zonas</option>
-          <option value="casablanca"{% if zona == "casablanca" %} selected{% endif %}>Casablanca</option>
-          <option value="quintay"{% if zona == "quintay" %} selected{% endif %}>Quintay</option>
-        </select>
+        {% else %}
 
-        <button type="submit" class="button button-dark">Filtrar</button>
+          <div class="g-empty">
+            <p>No hay atractivos publicados con estos filtros.</p>
+          </div>
 
-        {% if busqueda or zona %}
-          <a href="{% url 'gestion_atractivos' %}">Limpiar filtros</a>
         {% endif %}
 
-      </form>
-    </div>
+      </div>
 
-    <p class="g-results">
-      {% if busqueda or zona %}
-        {{ cantidad }} resultado{{ cantidad|pluralize:"s" }}
-        {% if busqueda %}para «{{ busqueda }}»{% endif %}
-        {% if zona %}en {{ zona|capfirst }}{% endif %}
-      {% else %}
-        {{ cantidad }} atractivo{{ cantidad|pluralize:"s" }} en el catálogo
-      {% endif %}
-    </p>
+    </section>
+
+    <section class="g-list-block g-list-block--no-publicados" aria-labelledby="sec-no-publicados">
+
+      <div class="g-list-head">
+        <h2 class="g-block-title" id="sec-no-publicados">No publicados</h2>
+        <span class="g-count g-count--error">{{ no_publicados|length }}</span>
+      </div>
+
+      <div class="g-card g-card--no-publicados">
+
+        {% if no_publicados %}
+
+          <ul class="g-list">
+            {% for atractivo in no_publicados %}
+              {% include "gestion/_atractivo_item.html" %}
+            {% endfor %}
+          </ul>
+
+        {% else %}
+
+          <div class="g-empty">
+            <p>No hay atractivos no publicados con estos filtros.</p>
+          </div>
+
+        {% endif %}
+
+      </div>
+
+    </section>
+
+  {% else %}
 
     <div class="g-card">
+      <div class="g-empty">
 
-      {% if atractivos %}
+        {% if busqueda or zona %}
+          <p>No hay atractivos que coincidan con los filtros aplicados.</p>
+          <a class="button button-light" href="{% url 'gestion_atractivos' %}">Limpiar filtros</a>
+        {% else %}
+          <p>Todavía no hay atractivos registrados. Crea el primero para comenzar el catálogo.</p>
+          <a class="button button-dark" href="{% url 'atractivo_crear' %}">+ Nuevo atractivo</a>
+        {% endif %}
 
-        <ul class="g-list">
-
-          {% for atractivo in atractivos %}
-
-            <li class="g-list-item">
-
-              <div class="g-list-main">
-
-                <span class="g-list-mark g-list-mark--{{ atractivo.zona }}" aria-hidden="true">{{ atractivo.nombre|slice:":1" }}</span>
-
-                <div class="g-list-text">
-
-                  <h2 class="g-list-title">
-                    <a href="{% url 'atractivo_editar' atractivo.pk %}">{{ atractivo.nombre }}</a>
-                  </h2>
-
-                  <p class="g-list-meta">
-                    {{ atractivo.categoria.nombre }}
-                    <span aria-hidden="true">·</span>
-                    {{ atractivo.get_zona_display }}
-                    {% if atractivo.direccion %}
-                      <span aria-hidden="true">·</span>
-                      {{ atractivo.direccion }}
-                    {% endif %}
-                  </p>
-
-                </div>
-
-              </div>
-
-              <div class="g-list-side">
-
-                {% if atractivo.publicado %}
-                  <span class="g-badge g-badge--on">Publicado</span>
-                {% else %}
-                  <span class="g-badge g-badge--off">No publicado</span>
-                {% endif %}
-
-                <div class="g-list-actions">
-                  <a
-                    class="g-list-primary"
-                    href="{% url 'atractivo_editar' atractivo.pk %}"
-                    aria-label="Gestionar versiones de {{ atractivo.nombre }}"
-                  >Gestionar versiones</a>
-
-                  {% if atractivo.publicado %}
-                    <a href="{{ atractivo.get_absolute_url }}" target="_blank" rel="noopener">
-                      Ver en el sitio<span class="g-sr"> (se abre en una pestaña nueva)</span>
-                    </a>
-                  {% endif %}
-                </div>
-
-              </div>
-
-            </li>
-
-          {% endfor %}
-
-        </ul>
-
-      {% else %}
-
-        <div class="g-empty">
-
-          {% if busqueda or zona %}
-            <p>No hay atractivos que coincidan con los filtros aplicados.</p>
-            <a class="button button-light" href="{% url 'gestion_atractivos' %}">Limpiar filtros</a>
-          {% else %}
-            <p>Todavía no hay atractivos registrados. Crea el primero para comenzar el catálogo.</p>
-            <a class="button button-dark" href="{% url 'atractivo_crear' %}">+ Nuevo atractivo</a>
-          {% endif %}
-
-        </div>
-
-      {% endif %}
-
+      </div>
     </div>
 
-  {% endwith %}
+  {% endif %}
 
 {% endblock %}

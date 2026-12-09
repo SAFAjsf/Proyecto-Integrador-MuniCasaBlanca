@@ -528,9 +528,9 @@
 
         <nav aria-label="Navegación del pie" data-i18n-attr="aria-label:nav.footer">
           {% if user.is_authenticated %}
-            <a href="{% url 'gestion_dashboard' %}"> " Panel municipal</a>
+            <a href="{% url 'gestion_dashboard' %}"> Panel municipal</a>
           {% else%}
-            <a href="{% url 'login' %}"> Acceso municpal</a>
+            <a href="{% url 'login' %}"> Panel municipal</a>
           {% endif %}
           <a href="{% url 'vinas' %}" data-i18n="nav.wines">Valle y viñas</a>
           <a href="{% url 'atractivos' %}" data-i18n="nav.attractions">Atractivos</a>
