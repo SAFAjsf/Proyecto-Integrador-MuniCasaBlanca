@@ -10,3 +10,4 @@ src/media/noticias/*
 !src/media/noticias/vinacasablancanoticia2.webp
 !src/media/noticias/fiesta_navidad_20.png
 src/staticfiles/
+/noticias-exportadas.json
