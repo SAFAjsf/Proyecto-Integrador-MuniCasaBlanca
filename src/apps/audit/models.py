@@ -11,6 +11,7 @@ class EventoEditorial(models.Model):
         OBSERVACION = "observacion", "Solicitud de correcciones"
         APROBACION = "aprobacion", "Aprobación y publicación"
         RETIRO = "retiro", "Retiro de publicación"
+        ELIMINACION = "eliminacion", "Eliminación de versión"
         IMPORTACION = "importacion", "Importación inicial"
 
     atractivo = models.ForeignKey(
@@ -42,6 +43,10 @@ class EventoEditorial(models.Model):
     )
 
     descripcion = models.TextField(blank=True)
+
+    # Diferencias registradas en ediciones nuevas. Los eventos antiguos
+    # conservan su descripción y tienen este campo vacío.
+    detalles = models.JSONField(default=dict, blank=True)
 
     fecha = models.DateTimeField(
         auto_now_add=True,

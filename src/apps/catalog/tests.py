@@ -1,5 +1,6 @@
 import base64
 import tempfile
+from pathlib import Path
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import IntegrityError, transaction
@@ -14,6 +15,24 @@ from .models import (
     SeccionAtractivo,
     RecomendacionAtractivo,
 )
+
+
+class PaginasNuevasTests(TestCase):
+    def test_mapa_y_directorio_cargan_con_enlaces_django(self):
+        mapa = self.client.get(reverse("mapa_quintay"))
+        servicios = self.client.get(reverse("servicios_turisticos"))
+        quintay = self.client.get(reverse("quintay"))
+
+        self.assertEqual(mapa.status_code, 200)
+        self.assertEqual(servicios.status_code, 200)
+        self.assertContains(mapa, "/static/js/mapa-quintay.js")
+        self.assertContains(servicios, "/static/js/servicios-turisticos.js")
+        self.assertContains(quintay, reverse("mapa_quintay"))
+        self.assertContains(mapa, reverse("servicios_turisticos"))
+        self.assertNotContains(mapa, 'href="mapa-quintay.html"')
+        self.assertTrue(
+            (Path(__file__).parents[2] / "static/images/quintay/mapa-quintay.jpg").is_file()
+        )
 
 
 # ============================================================

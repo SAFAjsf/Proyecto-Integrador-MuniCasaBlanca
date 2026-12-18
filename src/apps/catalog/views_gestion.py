@@ -1,4 +1,5 @@
 from functools import wraps
+from unicodedata import combining, normalize
 
 from django.contrib import messages
 from django.contrib.auth import get_user_model
@@ -24,6 +25,19 @@ from .permissions import (
 
 
 Usuario = get_user_model()
+
+
+def normalizar_texto(texto):
+    """
+    Convierte el texto a minúsculas y elimina las tildes,
+    para que la búsqueda no dependa de cómo se escriba.
+    """
+
+    return "".join(
+        caracter
+        for caracter in normalize("NFKD", texto)
+        if not combining(caracter)
+    ).casefold()
 
 
 # ==================================================
@@ -110,71 +124,78 @@ def gestion_dashboard(request):
 @requiere_permiso(es_funcionario)
 def gestion_atractivos(request):
 
+    ordenamientos = {
+        "nombre": ("nombre",),
+        "nombre_desc": ("-nombre",),
+        "zona": ("zona", "nombre"),
+        "zona_desc": ("-zona", "nombre"),
+    }
+
+    orden = request.GET.get("orden", "nombre")
+
+    if orden not in ordenamientos:
+        orden = "nombre"
+
     atractivos = (
         Atractivo.objects
         .select_related("categoria")
-        .order_by("nombre")
+        .order_by(*ordenamientos[orden])
     )
 
     busqueda = request.GET.get("q", "").strip()
     zona = request.GET.get("zona", "").strip()
 
-    if busqueda:
-        atractivos = atractivos.filter(
-            models.Q(nombre__icontains=busqueda)
-            | models.Q(descripcion__icontains=busqueda)
-            | models.Q(categoria__nombre__icontains=busqueda)
-            | models.Q(direccion__icontains=busqueda)
-        )
-
     if zona in Atractivo.Zona.values:
         atractivos = atractivos.filter(zona=zona)
+
+    atractivos = list(atractivos)
+
+    if busqueda:
+
+        termino = normalizar_texto(busqueda)
+
+        atractivos = [
+            atractivo
+            for atractivo in atractivos
+            if termino in normalizar_texto(
+                " ".join(
+                    [
+                        atractivo.nombre,
+                        atractivo.descripcion,
+                        atractivo.categoria.nombre,
+                        atractivo.direccion or "",
+                    ]
+                )
+            )
+        ]
+
+    publicados = [
+        atractivo
+        for atractivo in atractivos
+        if atractivo.publicado
+    ]
+
+    no_publicados = [
+        atractivo
+        for atractivo in atractivos
+        if not atractivo.publicado
+    ]
 
     return render(
         request,
         "gestion/atractivo_list.html",
         {
-            "atractivos": atractivos,
+            "publicados": publicados,
+            "no_publicados": no_publicados,
+            "cantidad": len(atractivos),
             "busqueda": busqueda,
             "zona": zona,
+            "orden": orden,
             "es_administrador": es_administrador(
                 request.user
             ),
         },
     )
-
-# ==================================================
-# ELIMINAR ATRACTIVO
-# ==================================================
-
-@requiere_permiso(es_administrador)
-@transaction.atomic
-def atractivo_eliminar(request, pk):
-
-    atractivo = get_object_or_404(
-        Atractivo.objects.select_for_update(),
-        pk=pk,
-    )
-
-    if request.method == "POST":
-
-        atractivo.delete()
-
-        messages.success(
-            request,
-            "Atractivo eliminado correctamente.",
-        )
-
-        return redirect("gestion_atractivos")
-
-    return render(
-        request,
-        "gestion/atractivo_confirm_delete.html",
-        {
-            "atractivo": atractivo,
-        },
-    )
-
 
 # ==================================================
 # LISTADO DE USUARIOS

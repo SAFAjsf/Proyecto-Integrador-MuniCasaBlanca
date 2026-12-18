@@ -24,6 +24,7 @@ from .services import (
     aprobar_version,
     retirar_publicacion,
 )
+from .audit import cambios_de_version, estado_de_version
 
 
 Usuario = get_user_model()
@@ -655,3 +656,484 @@ class FlujoEditorialTests(TestCase):
                 )
 
                 respuesta.close()
+
+class AuditoriaEditorialTests(TestCase):
+
+    @classmethod
+    def setUpTestData(cls):
+        call_command("configurar_roles", verbosity=0)
+        cls.editor = Usuario.objects.create_user(username="editor_auditoria", password="test")
+        cls.editor.groups.add(Group.objects.get(name="Editores de contenido"))
+        cls.categoria = Categoria.objects.create(nombre="Costa", activa=True)
+        cls.atractivo = Atractivo.objects.create(
+            nombre="Quintay", descripcion="Descripción", categoria=cls.categoria
+        )
+        cls.version = VersionAtractivo.objects.create(
+            atractivo=cls.atractivo, numero_version=1, nombre="Quintay",
+            descripcion="Descripción", categoria=cls.categoria,
+        )
+
+    def test_siete_recientes_y_auditoria_completa_con_paginacion(self):
+        for indice in range(30):
+            EventoEditorial.objects.create(
+                atractivo=self.atractivo, version=self.version,
+                usuario=self.editor, accion=EventoEditorial.Accion.EDICION,
+                descripcion=f"Movimiento {indice}",
+            )
+
+        self.client.force_login(self.editor)
+        respuesta = self.client.get(reverse("atractivo_editar", args=[self.atractivo.pk]))
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertEqual(len(respuesta.context["eventos_recientes"]), 7)
+        self.assertContains(respuesta, "Movimiento 29")
+        self.assertNotContains(respuesta, "Movimiento 22")
+
+        detalle = self.client.get(reverse("version_detalle", args=[self.version.pk]))
+        self.assertContains(detalle, "Movimiento 29")
+        self.assertNotContains(detalle, "Movimiento 22")
+
+        auditoria = reverse("atractivo_auditoria", args=[self.atractivo.pk])
+        self.assertContains(self.client.get(auditoria), "Movimiento 29")
+        self.assertContains(self.client.get(f"{auditoria}?pagina=2"), "Movimiento 0")
+        self.assertEqual(self.atractivo.eventos_editoriales.count(), 30)
+
+    def test_auditoria_requiere_acceso_municipal_y_no_expone_borrado(self):
+        url = reverse("atractivo_auditoria", args=[self.atractivo.pk])
+        self.assertEqual(self.client.get(url).status_code, 302)
+        self.client.force_login(Usuario.objects.create_user(username="visitante", password="test"))
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.client.force_login(self.editor)
+        self.assertEqual(self.client.post(f"/gestion/versiones/{self.version.pk}/eliminar/").status_code, 404)
+        self.assertEqual(self.client.post(f"/gestion/atractivos/{self.atractivo.pk}/eliminar/").status_code, 404)
+        self.assertTrue(VersionAtractivo.objects.filter(pk=self.version.pk).exists())
+
+    def test_detecta_campos_y_contenido_dependiente(self):
+        antes = estado_de_version(self.version)
+        self.version.descripcion = "Descripción corregida"
+        self.version.save()
+        cambios = cambios_de_version(antes, estado_de_version(self.version))
+        self.assertEqual(cambios["Descripción"]["antes"], "Descripción")
+        self.assertEqual(cambios["Descripción"]["despues"], "Descripción corregida")
+        self.assertNotIn("Nombre", cambios)
+
+    def test_guardar_borrador_registra_diferencias_reales(self):
+        self.client.force_login(self.editor)
+        respuesta = self.client.post(
+            reverse("version_editar", args=[self.version.pk]),
+            {
+                "nombre": "Quintay", "descripcion": "Nueva descripción",
+                "categoria": self.categoria.pk, "zona": Atractivo.Zona.QUINTAY,
+                "direccion": "Costanera 1",
+                "imagenes-TOTAL_FORMS": "0", "imagenes-INITIAL_FORMS": "0",
+                "secciones-TOTAL_FORMS": "1", "secciones-INITIAL_FORMS": "0",
+                "secciones-0-titulo": "Historia", "secciones-0-contenido": "Mar",
+                "secciones-0-orden": "1",
+                "recomendaciones-TOTAL_FORMS": "0", "recomendaciones-INITIAL_FORMS": "0",
+            },
+        )
+        self.assertEqual(
+            respuesta.status_code, 302,
+            msg={nombre: respuesta.context[nombre].errors for nombre in ("form", "imagenes", "secciones", "recomendaciones")} if respuesta.context else None,
+        )
+        evento = self.atractivo.eventos_editoriales.get(accion="edicion")
+        self.assertEqual(evento.detalles["Descripción"]["antes"], "Descripción")
+        self.assertEqual(evento.detalles["Descripción"]["despues"], "Nueva descripción")
+        self.assertIn("Historia", evento.detalles["Secciones"]["despues"])
+        self.assertEqual(self.client.get(reverse("atractivo_auditoria", args=[self.atractivo.pk])).status_code, 200)
+
+
+class ListadoAtractivosTests(TestCase):
+
+    @classmethod
+    def setUpTestData(cls):
+
+        call_command("configurar_roles", verbosity=0)
+
+        cls.editor = Usuario.objects.create_user(
+            username="editor_listado",
+            password="ClaveEditorial2026!",
+            is_staff=False,
+        )
+
+        cls.editor.groups.add(
+            Group.objects.get(
+                name="Editores de contenido"
+            )
+        )
+
+        cls.categoria = Categoria.objects.create(
+            nombre="Paisajes",
+            activa=True,
+        )
+
+        cls.publicado_alfa = Atractivo.objects.create(
+            nombre="Alfa Publicado",
+            descripcion="Ficha publicada en Casablanca",
+            categoria=cls.categoria,
+            zona=Atractivo.Zona.CASABLANCA,
+            publicado=True,
+        )
+
+        cls.publicado_zeta = Atractivo.objects.create(
+            nombre="Zeta Publicado",
+            descripcion="Ficha publicada en Quintay",
+            categoria=cls.categoria,
+            zona=Atractivo.Zona.QUINTAY,
+            publicado=True,
+        )
+
+        cls.borrador_beta = Atractivo.objects.create(
+            nombre="Beta Borrador",
+            descripcion="Ficha no publicada en Quintay",
+            categoria=cls.categoria,
+            zona=Atractivo.Zona.QUINTAY,
+            publicado=False,
+        )
+
+        cls.borrador_omega = Atractivo.objects.create(
+            nombre="Omega Borrador",
+            descripcion="Ficha no publicada en Casablanca",
+            categoria=cls.categoria,
+            zona=Atractivo.Zona.CASABLANCA,
+            publicado=False,
+        )
+
+
+    def test_separa_publicados_y_no_publicados(self):
+
+        self.client.force_login(self.editor)
+
+        respuesta = self.client.get(
+            reverse("gestion_atractivos")
+        )
+
+        publicados = list(
+            respuesta.context["publicados"]
+        )
+
+        no_publicados = list(
+            respuesta.context["no_publicados"]
+        )
+
+        self.assertEqual(
+            [a.pk for a in publicados],
+            [
+                self.publicado_alfa.pk,
+                self.publicado_zeta.pk,
+            ],
+        )
+
+        self.assertEqual(
+            [a.pk for a in no_publicados],
+            [
+                self.borrador_beta.pk,
+                self.borrador_omega.pk,
+            ],
+        )
+
+
+    def test_ordena_por_nombre_descendente(self):
+
+        self.client.force_login(self.editor)
+
+        respuesta = self.client.get(
+            reverse("gestion_atractivos"),
+            {"orden": "nombre_desc"},
+        )
+
+        self.assertEqual(
+            [
+                a.nombre
+                for a in respuesta.context["publicados"]
+            ],
+            [
+                "Zeta Publicado",
+                "Alfa Publicado",
+            ],
+        )
+
+
+    def test_ordena_por_lugar(self):
+
+        self.client.force_login(self.editor)
+
+        respuesta = self.client.get(
+            reverse("gestion_atractivos"),
+            {"orden": "zona"},
+        )
+
+        self.assertEqual(
+            [
+                a.nombre
+                for a in respuesta.context["publicados"]
+            ],
+            [
+                "Alfa Publicado",
+                "Zeta Publicado",
+            ],
+        )
+
+        self.assertEqual(
+            [
+                a.nombre
+                for a in respuesta.context["no_publicados"]
+            ],
+            [
+                "Omega Borrador",
+                "Beta Borrador",
+            ],
+        )
+
+
+    def test_muestra_las_dos_listas_con_sus_colores(self):
+
+        self.client.force_login(self.editor)
+
+        respuesta = self.client.get(
+            reverse("gestion_atractivos")
+        )
+
+        self.assertContains(
+            respuesta,
+            "g-list-block--publicados",
+        )
+
+        self.assertContains(
+            respuesta,
+            "g-list-block--no-publicados",
+        )
+
+        self.assertContains(respuesta, "Publicados")
+
+        self.assertContains(respuesta, "No publicados")
+
+
+    def test_filtra_por_busqueda(self):
+
+        self.client.force_login(self.editor)
+
+        respuesta = self.client.get(
+            reverse("gestion_atractivos"),
+            {"q": "Alfa"},
+        )
+
+        self.assertEqual(
+            [
+                a.nombre
+                for a in respuesta.context["publicados"]
+            ],
+            ["Alfa Publicado"],
+        )
+
+        self.assertEqual(
+            list(respuesta.context["no_publicados"]),
+            [],
+        )
+
+        self.assertEqual(
+            respuesta.context["cantidad"],
+            1,
+        )
+
+
+    def test_filtra_por_zona(self):
+
+        self.client.force_login(self.editor)
+
+        respuesta = self.client.get(
+            reverse("gestion_atractivos"),
+            {"zona": "quintay"},
+        )
+
+        self.assertEqual(
+            [
+                a.nombre
+                for a in respuesta.context["publicados"]
+            ],
+            ["Zeta Publicado"],
+        )
+
+        self.assertEqual(
+            [
+                a.nombre
+                for a in respuesta.context["no_publicados"]
+            ],
+            ["Beta Borrador"],
+        )
+
+        self.assertEqual(
+            respuesta.context["cantidad"],
+            2,
+        )
+
+
+    def test_filtra_y_ordena_a_la_vez(self):
+
+        self.client.force_login(self.editor)
+
+        respuesta = self.client.get(
+            reverse("gestion_atractivos"),
+            {
+                "zona": "quintay",
+                "orden": "nombre_desc",
+            },
+        )
+
+        self.assertEqual(
+            [
+                a.nombre
+                for a in respuesta.context["publicados"]
+            ],
+            ["Zeta Publicado"],
+        )
+
+        self.assertEqual(
+            [
+                a.nombre
+                for a in respuesta.context["no_publicados"]
+            ],
+            ["Beta Borrador"],
+        )
+
+        self.assertEqual(
+            respuesta.context["zona"],
+            "quintay",
+        )
+
+        self.assertEqual(
+            respuesta.context["orden"],
+            "nombre_desc",
+        )
+
+
+    def test_busqueda_ignora_tildes_y_mayusculas(self):
+
+        Atractivo.objects.create(
+            nombre="Santuario Purísima Virgen de Lo Vásquez",
+            descripcion="Ficha con tildes",
+            categoria=self.categoria,
+            zona=Atractivo.Zona.CASABLANCA,
+            publicado=True,
+        )
+
+        self.client.force_login(self.editor)
+
+        for termino in (
+            "Vasquez",
+            "VÁSQUEZ",
+            "Purisima",
+            "purísima",
+        ):
+
+            respuesta = self.client.get(
+                reverse("gestion_atractivos"),
+                {"q": termino},
+            )
+
+            self.assertEqual(
+                respuesta.context["cantidad"],
+                1,
+            )
+
+            self.assertEqual(
+                [
+                    a.nombre
+                    for a in respuesta.context["publicados"]
+                ],
+                [
+                    "Santuario Purísima Virgen de Lo Vásquez"
+                ],
+            )
+
+
+class DetallePublicoAtractivoTests(TestCase):
+
+    @classmethod
+    def setUpTestData(cls):
+
+        cls.categoria = Categoria.objects.create(
+            nombre="Patrimonio público",
+            activa=True,
+        )
+
+        cls.categoria_inactiva = Categoria.objects.create(
+            nombre="Categoría oculta",
+            activa=False,
+        )
+
+        cls.publicado = Atractivo.objects.create(
+            nombre="Atractivo Publicado",
+            descripcion="Descripción pública del atractivo.",
+            categoria=cls.categoria,
+            zona=Atractivo.Zona.CASABLANCA,
+            direccion="Av. Constitución 123",
+            publicado=True,
+        )
+
+        cls.no_publicado = Atractivo.objects.create(
+            nombre="Atractivo Oculto",
+            descripcion="No debería mostrarse.",
+            categoria=cls.categoria,
+            publicado=False,
+        )
+
+        cls.categoria_oculta = Atractivo.objects.create(
+            nombre="Atractivo de Categoría Inactiva",
+            descripcion="No debería mostrarse.",
+            categoria=cls.categoria_inactiva,
+            publicado=True,
+        )
+
+    def test_detalle_publicado_usa_plantilla_publica(self):
+
+        respuesta = self.client.get(
+            self.publicado.get_absolute_url()
+        )
+
+        self.assertEqual(respuesta.status_code, 200)
+
+        self.assertTemplateUsed(
+            respuesta,
+            "atractivo_detalle.html",
+        )
+
+        self.assertContains(
+            respuesta,
+            "css/atractivos.css",
+        )
+
+        self.assertContains(
+            respuesta,
+            "attraction-profile",
+        )
+
+        self.assertContains(
+            respuesta,
+            self.publicado.nombre,
+        )
+
+        self.assertContains(
+            respuesta,
+            self.publicado.descripcion,
+        )
+
+        self.assertContains(
+            respuesta,
+            "Cómo llegar",
+        )
+
+    def test_detalle_no_publicado_devuelve_404(self):
+
+        respuesta = self.client.get(
+            self.no_publicado.get_absolute_url()
+        )
+
+        self.assertEqual(respuesta.status_code, 404)
+
+    def test_detalle_con_categoria_inactiva_devuelve_404(self):
+
+        respuesta = self.client.get(
+            self.categoria_oculta.get_absolute_url()
+        )
+
+        self.assertEqual(respuesta.status_code, 404)

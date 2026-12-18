@@ -32,6 +32,7 @@ def registrar_evento(
     usuario,
     accion,
     descripcion="",
+    detalles=None,
 ):
     return EventoEditorial.objects.create(
         atractivo=atractivo,
@@ -39,6 +40,7 @@ def registrar_evento(
         usuario=usuario,
         accion=accion,
         descripcion=descripcion,
+        detalles=detalles or {},
     )
 
 

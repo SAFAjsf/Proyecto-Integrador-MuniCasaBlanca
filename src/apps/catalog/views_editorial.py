@@ -1,10 +1,13 @@
 from django.contrib import messages
+from django.core.paginator import Paginator
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from apps.audit.models import EventoEditorial
+
+from .audit import cambios_de_version, estado_de_version
 
 from .forms import (
     VersionAtractivoForm,
@@ -98,16 +101,34 @@ def atractivo_editar(request, pk):
         "revisado_por",
     )
 
+    eventos_recientes = atractivo.eventos_editoriales.select_related(
+        "version", "usuario"
+    )[:7]
+
     return render(
         request,
         "gestion/editorial_historial.html",
         {
             "atractivo": atractivo,
             "versiones": versiones,
+            "eventos_recientes": eventos_recientes,
+            "total_eventos": atractivo.eventos_editoriales.count(),
             "es_administrador": es_administrador(
                 request.user
             ),
         },
+    )
+
+
+@requiere_permiso(es_funcionario)
+def atractivo_auditoria(request, pk):
+    atractivo = get_object_or_404(Atractivo, pk=pk)
+    eventos = atractivo.eventos_editoriales.select_related("version", "usuario")
+    pagina = Paginator(eventos, 25).get_page(request.GET.get("pagina"))
+    return render(
+        request,
+        "gestion/atractivo_auditoria.html",
+        {"atractivo": atractivo, "pagina": pagina},
     )
 
 
@@ -211,6 +232,7 @@ def version_editar(request, version_id):
 
         if all(resultados):
 
+            anterior = estado_de_version(VersionAtractivo.objects.get(pk=version.pk))
             version = form.save()
 
             # Evita conflictos al cambiar la portada.
@@ -247,12 +269,15 @@ def version_editar(request, version_id):
 
             recomendaciones.save()
 
+            detalles = cambios_de_version(anterior, estado_de_version(version))
+
             registrar_evento(
                 atractivo=atractivo,
                 version=version,
                 usuario=request.user,
                 accion=EventoEditorial.Accion.EDICION,
                 descripcion="Contenido editorial actualizado.",
+                detalles=detalles,
             )
 
             messages.success(
@@ -296,7 +321,6 @@ def version_detalle(request, version_id):
             "imagenes",
             "secciones",
             "recomendaciones",
-            "eventos_editoriales",
         ),
         pk=version_id,
     )
@@ -322,6 +346,7 @@ def version_detalle(request, version_id):
         "gestion/editorial_detalle.html",
         {
             "version": version,
+            "eventos_recientes": version.eventos_editoriales.select_related("usuario")[:7],
             "puede_aprobar": puede_aprobar,
             "puede_observar": puede_observar,
             "observacion_form": ObservacionEditorialForm(),

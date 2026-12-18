@@ -1,4 +1,4 @@
-﻿{% load static %}
+{% load static %}
 <!doctype html>
 <html lang="es">
 <head>
@@ -60,6 +60,8 @@
       <a href="{% url 'quintay' %}" aria-current="page" data-i18n="nav.quintay">Quintay</a>
       <a href="{% url 'como_llegar' %}" data-i18n="nav.directions">Cómo llegar</a>
       <a href="{% url 'noticias' %}" data-i18n="nav.news">Noticias</a>
+      <a href="{% url 'servicios_turisticos' %}" data-i18n="nav.services">Servicios turísticos</a>
+      <a href="{% url 'clima' %}" data-i18n="nav.weather">Clima</a>
       <div class="language-control">
         <label for="language-switcher" data-i18n="language.label">Idioma</label>
         <select id="language-switcher" data-language-switcher data-i18n-attr="aria-label:language.label">
@@ -323,6 +325,38 @@
 
 </section>
 
+    <!-- ACCESO AL MAPA INTERACTIVO -->
+
+    <section class="quintay-map-promo">
+
+      <div class="quintay-map-promo-image">
+        <img
+          src="{% static 'images/quintay/mapa-quintay.jpg' %}"
+          alt="Mapa turístico ilustrado de Quintay"
+          data-i18n-attr="alt:quintay.map.imageAlt"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+
+      <div class="quintay-map-promo-content">
+        <span class="eyebrow light" data-i18n="quintay.map.eyebrow">EXPLORA LA COSTA</span>
+
+        <h2 data-i18n="quintay.map.title">Un mapa para descubrir Quintay.</h2>
+
+        <p data-i18n="quintay.map.description">
+          Consulta playas, patrimonio y puntos de interés en el mapa turístico interactivo de Quintay.
+        </p>
+
+        <a class="button button-light" href="{% url 'mapa_quintay' %}">
+          <span data-i18n="quintay.map.cta">Explorar el mapa</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+    </section>
+
+
     <!-- EXPERIENCIAS -->
 
     <section id="experiencias" class="coast-experiences">
@@ -537,9 +571,9 @@
 
       <nav aria-label="Navegación del pie" data-i18n-attr="aria-label:nav.footer">
         {% if user.is_authenticated %}
-          <a href="{% url 'gestion_dashboard' %}"> " Panel municipal</a>
+          <a href="{% url 'gestion_dashboard' %}"> Panel municipal</a>
         {% else%}
-          <a href="{% url 'login' %}"> Acceso municpal</a>
+          <a href="{% url 'login' %}"> Panel municipal</a>
         {% endif %}
         <a href="{% url 'vinas' %}" data-i18n="nav.wines">Valle y viñas</a>
         <a href="{% url 'atractivos' %}" data-i18n="nav.attractions">Atractivos</a>
@@ -547,6 +581,8 @@
         <a href="{% url 'quintay' %}" data-i18n="nav.quintay">Quintay</a>
         <a href="{% url 'como_llegar' %}" data-i18n="nav.directions">Cómo llegar</a>
         <a href="{% url 'noticias' %}" data-i18n="nav.news">Noticias</a>
+      <a href="{% url 'servicios_turisticos' %}" data-i18n="nav.services">Servicios turísticos</a>
+      <a href="{% url 'clima' %}" data-i18n="nav.weather">Clima</a>
       </nav>
 
     </div>

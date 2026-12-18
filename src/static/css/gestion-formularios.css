@@ -1076,6 +1076,74 @@
   text-decoration: underline;
 }
 
+.g-list-actions a.g-list-danger {
+  color: var(--g-error);
+}
+
+/* ---------- Listas separadas por estado ---------- */
+
+.g-list-block {
+  margin-top: 1.75rem;
+}
+
+.g-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.6rem;
+}
+
+.g-list-head .g-block-title {
+  margin: 0;
+}
+
+.g-list-block--publicados .g-block-title {
+  color: var(--g-ok);
+}
+
+.g-list-block--no-publicados .g-block-title {
+  color: var(--g-error);
+}
+
+.g-card--publicados {
+  border-top: 4px solid var(--g-ok);
+}
+
+.g-card--no-publicados {
+  border-top: 4px solid var(--g-error);
+}
+
+.g-card--publicados .g-list-item:hover {
+  background: #f3f7f0;
+}
+
+.g-card--no-publicados .g-list-item:hover {
+  background: #fcf1ef;
+}
+
+.g-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.g-count--ok {
+  color: var(--g-ok);
+  background: var(--g-ok-bg);
+}
+
+.g-count--error {
+  color: var(--g-error);
+  background: var(--g-error-bg);
+}
+
 .g-list-primary {
   font-weight: 600;
 }

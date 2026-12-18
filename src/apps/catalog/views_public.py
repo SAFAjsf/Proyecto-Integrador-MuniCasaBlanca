@@ -47,7 +47,7 @@ def atractivo_detalle(request, slug):
 
     return render(
         request,
-        "gestion/atractivo_detalle.html",
+        "atractivo_detalle.html",
         {"atractivo": atractivo},
     )
 
@@ -66,6 +66,14 @@ def noticias(request):
 
 def quintay(request):
     return render(request, "quintay.html")
+
+
+def mapa_quintay(request):
+    return render(request, "mapa-quintay.html")
+
+
+def servicios_turisticos(request):
+    return render(request, "servicios-turisticos.html")
 
 
 def ruta_vino(request):
