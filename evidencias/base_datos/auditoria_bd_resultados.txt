@@ -1,0 +1,146 @@
+﻿
+MODELO: accounts.User
+TABLA: accounts_user
+  CAMPO: id | BigAutoField
+  CAMPO: password | CharField
+  CAMPO: last_login | DateTimeField
+  CAMPO: is_superuser | BooleanField
+  CAMPO: username | CharField
+  CAMPO: first_name | CharField
+  CAMPO: last_name | CharField
+  CAMPO: email | CharField
+  CAMPO: is_staff | BooleanField
+  CAMPO: is_active | BooleanField
+  CAMPO: date_joined | DateTimeField
+  INDICE/RESTRICCION: __unnamed_constraint_1__ | ['username']
+  INDICE/RESTRICCION: __primary__ | ['id']
+
+MODELO: catalog.Categoria
+TABLA: catalog_categoria
+  CAMPO: id | BigAutoField
+  CAMPO: nombre | CharField
+  CAMPO: descripcion | TextField
+  CAMPO: activa | BooleanField
+  INDICE/RESTRICCION: __unnamed_constraint_1__ | ['nombre']
+  INDICE/RESTRICCION: __primary__ | ['id']
+
+MODELO: catalog.Atractivo
+TABLA: catalog_atractivo
+  CAMPO: id | BigAutoField
+  CAMPO: nombre | CharField
+  CAMPO: slug | SlugField
+  CAMPO: descripcion | TextField
+  CAMPO: categoria | ForeignKey
+  CAMPO: zona | CharField
+  CAMPO: direccion | CharField
+  CAMPO: publicado | BooleanField
+  CAMPO: version_publicada | ForeignKey
+  CAMPO: fecha_creacion | DateTimeField
+  CAMPO: fecha_actualizacion | DateTimeField
+  INDICE/RESTRICCION: __unnamed_constraint_1__ | ['slug']
+  INDICE/RESTRICCION: catalog_atractivo_version_publicada_id_46673f94 | ['version_publicada_id']
+  INDICE/RESTRICCION: catalog_atractivo_categoria_id_3d52ae37 | ['categoria_id']
+  INDICE/RESTRICCION: __primary__ | ['id']
+
+MODELO: catalog.ImagenAtractivo
+TABLA: catalog_imagenatractivo
+  CAMPO: id | BigAutoField
+  CAMPO: atractivo | ForeignKey
+  CAMPO: imagen | FileField
+  CAMPO: texto_alternativo | CharField
+  CAMPO: es_portada | BooleanField
+  CAMPO: orden | PositiveIntegerField
+  INDICE/RESTRICCION: catalog_una_portada_por_atractivo | ['atractivo_id']
+  INDICE/RESTRICCION: catalog_imagenatractivo_atractivo_id_221b3933 | ['atractivo_id']
+  INDICE/RESTRICCION: __primary__ | ['id']
+
+MODELO: catalog.SeccionAtractivo
+TABLA: catalog_seccionatractivo
+  CAMPO: id | BigAutoField
+  CAMPO: atractivo | ForeignKey
+  CAMPO: titulo | CharField
+  CAMPO: contenido | TextField
+  CAMPO: orden | PositiveIntegerField
+  INDICE/RESTRICCION: catalog_seccionatractivo_atractivo_id_aa752877 | ['atractivo_id']
+  INDICE/RESTRICCION: __primary__ | ['id']
+
+MODELO: catalog.RecomendacionAtractivo
+TABLA: catalog_recomendacionatractivo
+  CAMPO: id | BigAutoField
+  CAMPO: atractivo | ForeignKey
+  CAMPO: texto | TextField
+  CAMPO: orden | PositiveIntegerField
+  INDICE/RESTRICCION: catalog_recomendacionatractivo_atractivo_id_d08ef0f2 | ['atractivo_id']
+  INDICE/RESTRICCION: __primary__ | ['id']
+
+MODELO: catalog.VersionAtractivo
+TABLA: catalog_versionatractivo
+  CAMPO: id | BigAutoField
+  CAMPO: atractivo | ForeignKey
+  CAMPO: numero_version | PositiveIntegerField
+  CAMPO: nombre | CharField
+  CAMPO: descripcion | TextField
+  CAMPO: categoria | ForeignKey
+  CAMPO: zona | CharField
+  CAMPO: direccion | CharField
+  CAMPO: estado | CharField
+  CAMPO: creado_por | ForeignKey
+  CAMPO: revisado_por | ForeignKey
+  CAMPO: fecha_creacion | DateTimeField
+  CAMPO: fecha_actualizacion | DateTimeField
+  CAMPO: fecha_envio | DateTimeField
+  CAMPO: fecha_revision | DateTimeField
+  CAMPO: observaciones | TextField
+  CAMPO: importada | BooleanField
+  INDICE/RESTRICCION: catalog_numero_version_unico | ['atractivo_id', 'numero_version']
+  INDICE/RESTRICCION: catalog_una_version_en_edicion | ['atractivo_id']
+  INDICE/RESTRICCION: catalog_versionatractivo_revisado_por_id_f5956e63 | ['revisado_por_id']
+  INDICE/RESTRICCION: catalog_versionatractivo_creado_por_id_1aa1bd12 | ['creado_por_id']
+  INDICE/RESTRICCION: catalog_versionatractivo_categoria_id_4597679c | ['categoria_id']
+  INDICE/RESTRICCION: catalog_versionatractivo_atractivo_id_7d6634eb | ['atractivo_id']
+  INDICE/RESTRICCION: __primary__ | ['id']
+
+MODELO: catalog.ImagenVersionAtractivo
+TABLA: catalog_imagenversionatractivo
+  CAMPO: id | BigAutoField
+  CAMPO: version | ForeignKey
+  CAMPO: imagen | FileField
+  CAMPO: texto_alternativo | CharField
+  CAMPO: es_portada | BooleanField
+  CAMPO: orden | PositiveIntegerField
+  INDICE/RESTRICCION: catalog_una_portada_por_version | ['version_id']
+  INDICE/RESTRICCION: catalog_imagenversionatractivo_version_id_8f0a69b9 | ['version_id']
+  INDICE/RESTRICCION: __primary__ | ['id']
+
+MODELO: catalog.SeccionVersionAtractivo
+TABLA: catalog_seccionversionatractivo
+  CAMPO: id | BigAutoField
+  CAMPO: version | ForeignKey
+  CAMPO: titulo | CharField
+  CAMPO: contenido | TextField
+  CAMPO: orden | PositiveIntegerField
+  INDICE/RESTRICCION: catalog_seccionversionatractivo_version_id_a49d9ac5 | ['version_id']
+  INDICE/RESTRICCION: __primary__ | ['id']
+
+MODELO: catalog.RecomendacionVersionAtractivo
+TABLA: catalog_recomendacionversionatractivo
+  CAMPO: id | BigAutoField
+  CAMPO: version | ForeignKey
+  CAMPO: texto | TextField
+  CAMPO: orden | PositiveIntegerField
+  INDICE/RESTRICCION: catalog_recomendacionversionatractivo_version_id_12e494b7 | ['version_id']
+  INDICE/RESTRICCION: __primary__ | ['id']
+
+MODELO: audit.EventoEditorial
+TABLA: audit_eventoeditorial
+  CAMPO: id | BigAutoField
+  CAMPO: atractivo | ForeignKey
+  CAMPO: version | ForeignKey
+  CAMPO: usuario | ForeignKey
+  CAMPO: accion | CharField
+  CAMPO: descripcion | TextField
+  CAMPO: fecha | DateTimeField
+  INDICE/RESTRICCION: audit_eventoeditorial_version_id_4061f720 | ['version_id']
+  INDICE/RESTRICCION: audit_eventoeditorial_usuario_id_7b0df7e8 | ['usuario_id']
+  INDICE/RESTRICCION: audit_eventoeditorial_atractivo_id_286f8223 | ['atractivo_id']
+  INDICE/RESTRICCION: __primary__ | ['id']
