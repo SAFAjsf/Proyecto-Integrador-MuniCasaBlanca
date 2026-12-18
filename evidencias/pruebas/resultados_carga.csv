@@ -1,0 +1,7 @@
+﻿escenario,ruta,concurrencia,solicitudes,exitos,errores,promedio_ms,p95_ms,solicitudes_segundo
+PC-01,/,1,20,20,0,25.37,50.09,39.19
+PC-02,/,5,50,50,0,52.36,70.02,92.42
+PC-03,/,10,100,100,0,100.13,130.73,95.04
+PC-01,/atractivos/,1,20,20,0,56.25,76.1,17.74
+PC-02,/atractivos/,5,50,50,0,239.41,299.73,20.61
+PC-03,/atractivos/,10,100,100,0,438.09,549.59,22.48

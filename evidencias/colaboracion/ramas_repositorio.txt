@@ -1,0 +1,14 @@
+﻿  backend
+  integracion
+  integracion-final
+* main
+  refactor/project-structure
+  remotes/origin/HEAD -> origin/main
+  remotes/origin/backend
+  remotes/origin/docs
+  remotes/origin/frontend
+  remotes/origin/integracion
+  remotes/origin/integracion-djangov2
+  remotes/origin/integracion-final
+  remotes/origin/main
+  remotes/origin/refactor/project-structure

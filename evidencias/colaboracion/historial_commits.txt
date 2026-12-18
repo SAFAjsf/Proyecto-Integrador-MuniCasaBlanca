@@ -1,0 +1,20 @@
+﻿69833d0 | 2026-11-17 | SAFAjsf | refactor: rename backend directory to src
+09b52eb | 2026-11-17 | SAFAjsf | release: integrate Casablanca tourism platform v1.0.0
+499f57b | 2026-11-17 | SAFAjsf | docs: prepare README for final release
+b16ae90 | 2026-11-17 | SAFAjsf | docs:add project documentation and environment configuration..
+f50dacb | 2026-11-17 | SAFAjsf | docs: add project documentation and environment configuration
+41eef7c | 2026-11-17 | SAFAjsf | Updated REAMD with detailes project information.
+06b733e | 2026-11-17 | SAFAjsf | feat(frontend): integrate WeatherAPI and complete multilingual support
+c52496e | 2026-11-17 | SAFAjsf | feat(catalog): add versioned tourism catalog import command
+e4712d7 | 2026-11-17 | SAFAjsf | feat:integrate tourism portal, editorial workflow and WeatherApi service
+a772aaf | 2026-11-17 | M Garrido | Prueba de creacion de rama integracion
+38fcadc | 2026-11-16 | Thomas Hernando Olivares C├írdenas | optimizacion de codigo + test de clima + idioma frances
+eed3ca5 | 2026-11-16 | SAFAjsf | feat(backend): update catalog roles and permissions
+5c63ad8 | 2026-11-16 | SAFAjsf | feat(backend): implement tourism catalog API, media and tests
+810d9ea | 2026-11-16 | SAFAjsf | feat(api): implementar API REST publica del catalogo y pruebas
+43b8a23 | 2026-11-16 | SAFAjsf | chore(backend): configurar variables de entorno y seguridad
+484bc9f | 2026-11-16 | SAFAjsf | feat(backend): inicializar Django, catalogo y permisos RBAC
+3792000 | 2026-11-12 | Thomas Hernando Olivares C├írdenas | feat: casablanca frontend
+e89d5f6 | 2026-11-05 | SAFAjsf | Add files via upload
+45c5269 | 2026-09-24 | unknown | agregar informe inicial de requerimientos
+afa9feb | 2026-09-24 | SAFAjsf | README
