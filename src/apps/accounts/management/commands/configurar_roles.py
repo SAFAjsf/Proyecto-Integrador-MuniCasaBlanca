@@ -13,6 +13,7 @@ class Command(BaseCommand):
             "imagenatractivo": ["add", "change", "view"],
             "seccionatractivo": ["add", "change", "view"],
             "recomendacionatractivo": ["add", "change", "view"],
+            "noticia": ["add", "change", "view"],
         }
 
         permisos_admin = {

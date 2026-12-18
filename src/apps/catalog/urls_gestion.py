@@ -3,9 +3,15 @@ from django.urls import path
 
 from . import views_gestion as gestion
 from . import views_editorial as editorial
+from . import views_noticias as noticias
 
 
 urlpatterns = [
+    path("gestion/noticias/", noticias.gestion_noticias, name="gestion_noticias"),
+    path("gestion/noticias/nueva/", noticias.noticia_crear, name="noticia_crear"),
+    path("gestion/noticias/<int:pk>/editar/", noticias.noticia_editar, name="noticia_editar"),
+    path("gestion/noticias/<int:pk>/publicar/", noticias.noticia_publicar, name="noticia_publicar"),
+    path("gestion/noticias/<int:pk>/retirar/", noticias.noticia_retirar, name="noticia_retirar"),
 
     # ==================================================
     # AUTENTICACIÓN

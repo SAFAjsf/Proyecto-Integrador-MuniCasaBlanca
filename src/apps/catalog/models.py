@@ -28,6 +28,56 @@ class Categoria(models.Model):
         return self.nombre
 
 
+class Noticia(models.Model):
+    class Categoria(models.TextChoices):
+        TURISMO = "turismo", "Turismo"
+        CULTURA = "cultura", "Cultura"
+        ENOTURISMO = "enoturismo", "Enoturismo"
+        EVENTOS = "eventos", "Eventos"
+
+    titulo = models.CharField(max_length=200)
+    resumen = models.CharField(max_length=400)
+    contenido = models.TextField(help_text="Separa los párrafos con una línea en blanco.")
+    categoria = models.CharField(max_length=20, choices=Categoria.choices)
+    imagen = models.ImageField(upload_to="noticias/", blank=True)
+    fuente_url = models.URLField(max_length=500, blank=True, verbose_name="Enlace de origen")
+    publicada = models.BooleanField(default=False)
+    fecha_publicacion = models.DateTimeField(null=True, blank=True)
+    fecha_actualizacion = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-fecha_publicacion", "-fecha_actualizacion"]
+        verbose_name = "Noticia"
+        verbose_name_plural = "Noticias"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["fuente_url"],
+                condition=~models.Q(fuente_url=""),
+                name="catalog_fuente_noticia_unica",
+            ),
+        ]
+
+    def __str__(self):
+        return self.titulo
+
+
+class NoticiaPublicada(models.Model):
+    """Copia visible: editar un borrador no cambia la publicación aprobada."""
+
+    noticia = models.OneToOneField(
+        Noticia, on_delete=models.CASCADE, related_name="version_publicada"
+    )
+    titulo = models.CharField(max_length=200)
+    resumen = models.CharField(max_length=400)
+    contenido = models.TextField()
+    categoria = models.CharField(max_length=20, choices=Noticia.Categoria.choices)
+    imagen = models.CharField(max_length=255, blank=True)
+    fuente_url = models.URLField(max_length=500, blank=True)
+
+    def __str__(self):
+        return self.titulo
+
+
 # ==================================================
 # ATRACTIVOS TURÍSTICOS
 # ==================================================

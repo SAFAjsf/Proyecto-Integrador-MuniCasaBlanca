@@ -1,0 +1,40 @@
+{% extends "gestion/base_gestion.html" %}
+{% block titulo %}Noticias{% endblock %}
+{% block content %}
+<div class="g-page-head">
+  <div>
+    <h1>Noticias y novedades</h1>
+    <p>Prepara las noticias y controla cuáles aparecen en el portal.</p>
+  </div>
+  <a class="button button-dark" href="{% url 'noticia_crear' %}">+ Nueva noticia</a>
+</div>
+<div class="g-card">
+  {% if noticias %}
+  <ul class="g-list">
+    {% for noticia in noticias %}
+    <li class="g-list-item" style="padding:1.25rem; border-bottom:1px solid #ddd">
+      <div>
+        <strong>{{ noticia.titulo }}</strong>
+        <p>{{ noticia.get_categoria_display }} · {% if noticia.publicada %}Publicada el {{ noticia.fecha_publicacion|date:"d/m/Y H:i" }}{% else %}Borrador / retirada{% endif %}</p>
+      </div>
+      <div style="display:flex; gap:1rem; flex-wrap:wrap; align-items:center">
+        <a href="{% url 'noticia_editar' noticia.pk %}">Editar borrador</a>
+        {% if es_administrador %}
+          <form method="post" action="{% url 'noticia_publicar' noticia.pk %}">
+            {% csrf_token %}<button class="button button-dark" type="submit">{% if noticia.publicada %}Actualizar publicación{% else %}Publicar{% endif %}</button>
+          </form>
+          {% if noticia.publicada %}
+          <form method="post" action="{% url 'noticia_retirar' noticia.pk %}">
+            {% csrf_token %}<button type="submit">Retirar</button>
+          </form>
+          {% endif %}
+        {% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="g-empty"><p>Aún no hay noticias. Crea la primera para comenzar.</p></div>
+  {% endif %}
+</div>
+{% endblock %}
