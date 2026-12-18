@@ -1,0 +1,59 @@
+<li class="g-list-item">
+
+  <div class="g-list-main">
+
+    <span class="g-list-mark g-list-mark--{{ atractivo.zona }}" aria-hidden="true">{{ atractivo.nombre|slice:":1" }}</span>
+
+    <div class="g-list-text">
+
+      <h3 class="g-list-title">
+        <a href="{% url 'atractivo_editar' atractivo.pk %}">{{ atractivo.nombre }}</a>
+      </h3>
+
+      <p class="g-list-meta">
+        {{ atractivo.categoria.nombre }}
+        <span aria-hidden="true">·</span>
+        {{ atractivo.get_zona_display }}
+        {% if atractivo.direccion %}
+          <span aria-hidden="true">·</span>
+          {{ atractivo.direccion }}
+        {% endif %}
+      </p>
+
+    </div>
+
+  </div>
+
+  <div class="g-list-side">
+
+    {% if atractivo.publicado %}
+      <span class="g-badge g-badge--on">Publicado</span>
+    {% else %}
+      <span class="g-badge g-badge--off">No publicado</span>
+    {% endif %}
+
+    <div class="g-list-actions">
+      <a
+        class="g-list-primary"
+        href="{% url 'atractivo_editar' atractivo.pk %}"
+        aria-label="Gestionar versiones de {{ atractivo.nombre }}"
+      >Gestionar versiones</a>
+
+      {% if atractivo.publicado %}
+        <a href="{{ atractivo.get_absolute_url }}" target="_blank" rel="noopener">
+          Ver en el sitio<span class="g-sr"> (se abre en una pestaña nueva)</span>
+        </a>
+      {% endif %}
+
+      {% if es_administrador and not atractivo.publicado %}
+        <a
+          class="g-list-danger"
+          href="{% url 'atractivo_eliminar' atractivo.pk %}"
+          aria-label="Eliminar la ficha {{ atractivo.nombre }}"
+        >Eliminar</a>
+      {% endif %}
+    </div>
+
+  </div>
+
+</li>

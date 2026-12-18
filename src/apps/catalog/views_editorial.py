@@ -26,6 +26,7 @@ from .services import (
     enviar_a_revision,
     observar_version,
     aprobar_version,
+    eliminar_borrador,
     retirar_publicacion,
     registrar_evento,
     obtener_version_bloqueada,
@@ -452,6 +453,65 @@ def version_observar(request, version_id):
     return redirect(
         "version_detalle",
         version_id=version_id,
+    )
+
+
+# ==================================================
+# ELIMINAR BORRADOR
+# ==================================================
+
+@requiere_permiso(es_administrador)
+@transaction.atomic
+def version_eliminar(request, version_id):
+
+    version = get_object_or_404(
+        VersionAtractivo.objects.select_related("atractivo"),
+        pk=version_id,
+    )
+
+    if version.estado != VersionAtractivo.Estado.BORRADOR:
+        messages.error(
+            request,
+            "Solo se pueden eliminar borradores.",
+        )
+
+        return redirect(
+            "version_detalle",
+            version_id=version_id,
+        )
+
+    if request.method == "POST":
+
+        try:
+
+            eliminar_borrador(
+                version_id,
+                request.user,
+            )
+
+            messages.success(
+                request,
+                "Borrador eliminado correctamente.",
+            )
+
+        except ValidationError as error:
+
+            messages.error(
+                request,
+                " ".join(error.messages),
+            )
+
+        return redirect(
+            "atractivo_editar",
+            pk=version.atractivo_id,
+        )
+
+    return render(
+        request,
+        "gestion/version_confirm_delete.html",
+        {
+            "version": version,
+        },
     )
 
 

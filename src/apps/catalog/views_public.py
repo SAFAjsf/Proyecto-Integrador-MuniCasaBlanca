@@ -47,7 +47,7 @@ def atractivo_detalle(request, slug):
 
     return render(
         request,
-        "gestion/atractivo_detalle.html",
+        "atractivo_detalle.html",
         {"atractivo": atractivo},
     )
 

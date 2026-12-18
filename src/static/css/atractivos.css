@@ -771,13 +771,219 @@
 }
 
 
+/* =====================================
+   PÁGINA DE DETALLE DEL ATRACTIVO
+===================================== */
+
+.attraction-hero {
+  min-height: min(660px, 84svh);
+}
+
+.attraction-hero .inner-hero-content {
+  max-width: 960px;
+  padding-bottom: clamp(60px, 8vw, 95px);
+}
+
+.attraction-hero h1 {
+  max-width: 16ch;
+  margin: 18px 0 20px;
+  font-size: clamp(2.5rem, 5.6vw, 5rem);
+  line-height: 1.02;
+}
+
+.attraction-hero .inner-hero-content > p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: #ffffffdf;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.attraction-hero-location {
+  color: var(--sand);
+}
+
+.attraction-profile {
+  width: min(var(--content), calc(100% - 48px));
+  margin-inline: auto;
+  padding: clamp(55px, 7vw, 95px) 0 clamp(70px, 9vw, 110px);
+}
+
+.attraction-profile-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: clamp(32px, 4vw, 50px);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--gold);
+  color: var(--deep);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  transition: gap 0.25s ease;
+}
+
+.attraction-profile-back:hover {
+  gap: 18px;
+}
+
+.attraction-profile-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 0.85fr);
+  gap: clamp(38px, 5vw, 72px);
+  align-items: start;
+}
+
+.attraction-profile-lede {
+  margin: 0;
+  color: var(--charcoal);
+  font-size: clamp(1.05rem, 1.6vw, 1.2rem);
+  line-height: 1.9;
+}
+
+.attraction-profile-section {
+  margin-top: 38px;
+  padding-top: 30px;
+  border-top: 1px solid rgba(48, 58, 44, 0.15);
+}
+
+.attraction-profile-section h2,
+.attraction-profile-card h2 {
+  margin: 0 0 14px;
+  font: 400 clamp(1.5rem, 2.4vw, 2rem)/1.2 var(--font-title);
+  letter-spacing: -0.03em;
+}
+
+.attraction-profile-card h2 {
+  font-size: 1.35rem;
+}
+
+.attraction-profile-section p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.9;
+}
+
+.attraction-profile-aside {
+  position: sticky;
+  top: 32px;
+  display: grid;
+  gap: 24px;
+}
+
+.attraction-profile-card {
+  padding: clamp(24px, 3vw, 32px);
+  background: #fff;
+  border: 1px solid rgba(48, 58, 44, 0.09);
+  border-radius: 5px;
+  box-shadow: 0 8px 24px rgba(35, 38, 29, 0.04);
+}
+
+.attraction-profile-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px 18px;
+  margin: 0;
+}
+
+.attraction-profile-facts dt {
+  padding-top: 2px;
+  color: var(--earth);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.attraction-profile-facts dd {
+  margin: 0;
+  color: var(--charcoal);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.attraction-profile-map {
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 24px;
+}
+
+.attraction-profile-rules {
+  background: #e8e9dd;
+  border-left: 3px solid var(--olive);
+  box-shadow: none;
+}
+
+.attraction-profile-rules ol {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: rules;
+}
+
+.attraction-profile-rules li {
+  position: relative;
+  padding-left: 34px;
+  color: var(--charcoal);
+  font-size: 0.86rem;
+  line-height: 1.65;
+  counter-increment: rules;
+}
+
+.attraction-profile-rules li::before {
+  content: counter(rules, decimal-leading-zero);
+  position: absolute;
+  top: 1px;
+  left: 0;
+  color: var(--olive);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+@media (max-width: 850px) {
+
+  .attraction-profile-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .attraction-profile-aside {
+    position: static;
+  }
+}
+
+@media (max-width: 520px) {
+
+  .attraction-profile {
+    width: calc(100% - 36px);
+    padding-top: 45px;
+  }
+
+  .attraction-profile-facts {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .attraction-profile-facts dd {
+    margin-bottom: 10px;
+  }
+}
+
+
 @media (prefers-reduced-motion: reduce) {
 
   .attraction-card,
   .attraction-card-image img,
   .attraction-card-arrow,
   .attraction-card-link,
-  .attraction-dialog-close {
+  .attraction-dialog-close,
+  .attraction-profile-back {
     transition: none;
   }
 
