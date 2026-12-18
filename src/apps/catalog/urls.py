@@ -5,8 +5,10 @@ from .views import (
     AtractivoListAPIView,
     AtractivoDetailAPIView,
 )
+from .views_noticias_api import NoticiaListAPIView
 
 urlpatterns = [
+    path('noticias/', NoticiaListAPIView.as_view(), name='noticia-list'),
     path(
         'categorias/',
         CategoriaListAPIView.as_view(),

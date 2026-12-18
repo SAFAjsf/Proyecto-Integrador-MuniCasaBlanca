@@ -25,6 +25,7 @@ turísticos mediante un flujo editorial controlado.
 ### Portal público
 
 - Catálogo dinámico de atractivos turísticos.
+- Noticias y novedades publicadas por el equipo municipal.
 - Información turística de Casablanca y Quintay.
 - Mapa interactivo de 15 lugares de Quintay y directorio de servicios turísticos.
 - Información histórica y patrimonial.
@@ -38,6 +39,7 @@ turísticos mediante un flujo editorial controlado.
 - Autenticación de usuarios.
 - Administración de usuarios y roles.
 - Gestión de atractivos turísticos.
+- Redacción de noticias, publicación por administradores y retiro de publicaciones.
 - Administración de imágenes y contenidos.
 - Versionamiento editorial.
 - Envío de contenidos a revisión.
@@ -229,6 +231,7 @@ http://127.0.0.1:8000/
 | `/ruta-vino/` | Información sobre la ruta del vino |
 | `/cuentas/login/` | Acceso municipal |
 | `/gestion/` | Panel de gestión |
+| `/gestion/noticias/` | Redacción y publicación de noticias |
 | `/gestion/atractivos/<id>/auditoria/` | Historial editorial completo de una ficha |
 | `/admin/` | Administración de Django |
 
@@ -251,6 +254,7 @@ contacto antes de su publicación institucional.
 | GET | `/api/v1/categorias/` | Listado de categorías |
 | GET | `/api/v1/atractivos/` | Listado de atractivos publicados |
 | GET | `/api/v1/atractivos/<slug>/` | Detalle de atractivo |
+| GET | `/api/v1/noticias/` | Noticias publicadas, ordenadas por fecha |
 | GET | `/api/clima/?ubicacion=casablanca` | Clima de Casablanca |
 | GET | `/api/clima/?ubicacion=quintay` | Clima de Quintay |
 
@@ -295,6 +299,27 @@ sea aprobada.
 
 El sistema conserva las versiones históricas y registra
 los eventos relevantes mediante auditoría editorial.
+
+### Noticias
+
+Desde `/gestion/noticias/`, un editor redacta el titular, resumen,
+contenido, categoría, enlace de origen e imagen opcional. Queda como borrador hasta
+que un administrador pulse «Publicar». Las ediciones posteriores
+no alteran el texto visible hasta una nueva publicación; «Retirar»
+lo quita del sitio. La portada y `/noticias/` muestran únicamente
+las publicaciones activas. Tras aplicar las migraciones, se pueden
+cargar tres noticias redactadas a partir de publicaciones municipales como
+borradores para revisión:
+
+```bash
+python src/manage.py cargar_noticias_iniciales
+```
+
+El comando es repetible y no cambia los borradores ya editados. Las
+noticias no aparecen públicamente hasta que un administrador las apruebe
+desde `/gestion/noticias/`. La Fiesta Navideña y la visita a Kingston son
+convocatorias de diciembre de 2026: revísalas antes de publicar y retíralas
+cuando terminen. El encuentro de turismo está redactado como noticia pasada.
 
 ## Servicio meteorológico
 

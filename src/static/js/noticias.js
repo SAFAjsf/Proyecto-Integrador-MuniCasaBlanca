@@ -64,6 +64,13 @@
     eventos: "news.filterEvents"
   };
 
+  const fallbackImages = {
+    enoturismo: "/static/images/valle.jpg",
+    turismo: "/static/images/valle.jpg",
+    cultura: "/static/images/plaza.jpg",
+    eventos: "/static/images/plaza.jpg"
+  };
+
   let newsItems = [];
   let activeCategory = "all";
   let activeNews = null;
@@ -142,8 +149,9 @@
     const summary = newsText(item, "resumen", language) ||
       newsText(item, "summary", language);
 
-    const image = assetPath(item.imagen || item.image);
     const category = item.categoria || item.category || "turismo";
+    const uploadedImage = item.imagen || item.image;
+    const image = assetPath(uploadedImage || fallbackImages[category] || "/static/images/plaza.jpg");
     const date = formatDate(item.fecha || item.date, language);
 
     const demoLabel = item.demostracion
@@ -159,7 +167,7 @@
         <div class="news-card-image">
           <img
             src="${escapeHTML(image)}"
-            alt="${escapeHTML(title)}"
+            alt="${uploadedImage ? escapeHTML(title) : ""}"
             loading="lazy"
             decoding="async"
           />
@@ -178,14 +186,14 @@
 
           <p>${escapeHTML(summary)}</p>
 
-          <button
+          ${document.getElementById("news-dialog") ? `<button
             class="news-read-button"
             type="button"
             data-news-id="${escapeHTML(item.id)}"
-          >
+          >` : `<a class="news-read-button" href="/noticias/?noticia=${encodeURIComponent(item.id)}">`}
             ${escapeHTML(t("news.readMore"))}
             <span aria-hidden="true">→</span>
-          </button>
+          ${document.getElementById("news-dialog") ? "</button>" : "</a>"}
         </div>
       </article>
     `;
@@ -280,11 +288,12 @@
     const content = newsText(item, "contenido", language) ||
       newsText(item, "content", language);
 
-    const image = assetPath(item.imagen || item.image);
     const category = item.categoria || item.category || "turismo";
+    const uploadedImage = item.imagen || item.image;
+    const image = assetPath(uploadedImage || fallbackImages[category] || "/static/images/plaza.jpg");
 
     document.getElementById("news-dialog-image").src = image;
-    document.getElementById("news-dialog-image").alt = title;
+    document.getElementById("news-dialog-image").alt = uploadedImage ? title : "";
     document.getElementById("news-dialog-title").textContent = title;
     document.getElementById("news-dialog-category").textContent =
       categoryName(category);
@@ -305,6 +314,15 @@
       element.textContent = paragraph;
       contentContainer.append(element);
     });
+
+    const sourceLink = document.getElementById("news-dialog-source");
+    if (sourceLink) {
+      const source = item.fuente_url || "";
+      const safeSource = /^https?:\/\//i.test(source);
+      sourceLink.hidden = !safeSource;
+      if (safeSource) sourceLink.href = source;
+      else sourceLink.removeAttribute("href");
+    }
 
     if (!dialog.open) {
       dialog.showModal();
@@ -364,6 +382,8 @@
 
       renderHomeNews();
       renderNewsPage();
+      const selectedId = new URLSearchParams(window.location.search).get("noticia");
+      if (selectedId) openNews(selectedId);
     } catch (error) {
       console.error(error);
 

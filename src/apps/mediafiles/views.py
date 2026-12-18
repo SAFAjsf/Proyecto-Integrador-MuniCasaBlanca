@@ -5,6 +5,8 @@ from django.views.decorators.http import require_safe
 from apps.catalog.models import (
     ImagenAtractivo,
     ImagenVersionAtractivo,
+    Noticia,
+    NoticiaPublicada,
 )
 
 from apps.catalog.permissions import es_funcionario
@@ -17,6 +19,8 @@ def archivo_multimedia(request, ruta):
         imagen=ruta,
         atractivo__publicado=True,
         atractivo__categoria__activa=True,
+    ).exists() or NoticiaPublicada.objects.filter(
+        imagen=ruta, noticia__publicada=True,
     ).exists()
 
     if not es_publica:
@@ -31,6 +35,8 @@ def archivo_multimedia(request, ruta):
             or ImagenVersionAtractivo.objects.filter(
                 imagen=ruta
             ).exists()
+            or Noticia.objects.filter(imagen=ruta).exists()
+            or NoticiaPublicada.objects.filter(imagen=ruta).exists()
         )
 
         if not existe:
