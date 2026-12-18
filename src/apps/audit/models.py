@@ -44,6 +44,10 @@ class EventoEditorial(models.Model):
 
     descripcion = models.TextField(blank=True)
 
+    # Diferencias registradas en ediciones nuevas. Los eventos antiguos
+    # conservan su descripción y tienen este campo vacío.
+    detalles = models.JSONField(default=dict, blank=True)
+
     fecha = models.DateTimeField(
         auto_now_add=True,
     )

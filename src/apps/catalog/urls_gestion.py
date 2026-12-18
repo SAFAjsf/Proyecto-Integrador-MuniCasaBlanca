@@ -58,9 +58,9 @@ urlpatterns = [
     ),
 
     path(
-        "gestion/atractivos/<int:pk>/eliminar/",
-        gestion.atractivo_eliminar,
-        name="atractivo_eliminar",
+        "gestion/atractivos/<int:pk>/auditoria/",
+        editorial.atractivo_auditoria,
+        name="atractivo_auditoria",
     ),
 
     path(
@@ -109,13 +109,6 @@ urlpatterns = [
         editorial.version_observar,
         name="version_observar",
     ),
-
-    path(
-        "gestion/versiones/<int:version_id>/eliminar/",
-        editorial.version_eliminar,
-        name="version_eliminar",
-    ),
-
 
     # ==================================================
     # GESTIÓN DE USUARIOS

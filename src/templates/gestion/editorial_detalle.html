@@ -303,15 +303,15 @@
   <div class="g-card g-dash-block">
 
     <div class="g-section-head">
-      <h2>Historial de acciones</h2>
-      <p>Registro de lo que ha ocurrido con esta versión.</p>
+      <h2>Últimos 7 cambios de esta versión</h2>
+      <p>La auditoría completa reúne todos los movimientos de la ficha.</p>
     </div>
 
-    {% if version.eventos_editoriales.all %}
+    {% if eventos_recientes %}
 
       <ul class="g-history">
 
-        {% for evento in version.eventos_editoriales.all %}
+        {% for evento in eventos_recientes %}
 
           <li class="g-history-item">
             <span class="g-history-date">{{ evento.fecha|date:"d/m/Y H:i" }}</span>
@@ -331,6 +331,8 @@
       </div>
 
     {% endif %}
+
+    <a href="{% url 'atractivo_auditoria' version.atractivo_id %}">Auditoría completa →</a>
 
   </div>
 

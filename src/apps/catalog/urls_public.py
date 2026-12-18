@@ -30,6 +30,10 @@ urlpatterns = [
 
     path("quintay/", views.quintay, name="quintay"),
 
+    path("quintay/mapa/", views.mapa_quintay, name="mapa_quintay"),
+
+    path("servicios-turisticos/", views.servicios_turisticos, name="servicios_turisticos"),
+
     path("ruta-vino/", views.ruta_vino, name="ruta_vino"),
 
     path("clima/", views.clima, name="clima"),

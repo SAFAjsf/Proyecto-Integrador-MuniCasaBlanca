@@ -22,9 +22,9 @@ from .services import (
     enviar_a_revision,
     observar_version,
     aprobar_version,
-    eliminar_borrador,
     retirar_publicacion,
 )
+from .audit import cambios_de_version, estado_de_version
 
 
 Usuario = get_user_model()
@@ -657,517 +657,89 @@ class FlujoEditorialTests(TestCase):
 
                 respuesta.close()
 
-class EliminarBorradorTests(TestCase):
+class AuditoriaEditorialTests(TestCase):
 
     @classmethod
     def setUpTestData(cls):
-
         call_command("configurar_roles", verbosity=0)
-
-        cls.editor = Usuario.objects.create_user(
-            username="editor_borrador",
-            password="ClaveEditorial2026!",
-            is_staff=False,
-        )
-
-        cls.editor.groups.add(
-            Group.objects.get(
-                name="Editores de contenido"
-            )
-        )
-
-        cls.administrador = Usuario.objects.create_user(
-            username="admin_borrador",
-            password="ClaveAdministrativa2026!",
-            is_staff=True,
-        )
-
-        cls.administrador.groups.add(
-            Group.objects.get(
-                name="Administradores"
-            )
-        )
-
-        cls.categoria = Categoria.objects.create(
-            nombre="Costumbres",
-            activa=True,
-        )
-
+        cls.editor = Usuario.objects.create_user(username="editor_auditoria", password="test")
+        cls.editor.groups.add(Group.objects.get(name="Editores de contenido"))
+        cls.categoria = Categoria.objects.create(nombre="Costa", activa=True)
         cls.atractivo = Atractivo.objects.create(
-            nombre="Fiesta de Cuasimodo",
-            descripcion="Descripción original",
-            categoria=cls.categoria,
-            publicado=True,
+            nombre="Quintay", descripcion="Descripción", categoria=cls.categoria
+        )
+        cls.version = VersionAtractivo.objects.create(
+            atractivo=cls.atractivo, numero_version=1, nombre="Quintay",
+            descripcion="Descripción", categoria=cls.categoria,
         )
 
-        cls.version_inicial = VersionAtractivo.objects.create(
-            atractivo=cls.atractivo,
-            numero_version=1,
-            nombre=cls.atractivo.nombre,
-            descripcion=cls.atractivo.descripcion,
-            categoria=cls.categoria,
-            zona=cls.atractivo.zona,
-            estado=VersionAtractivo.Estado.APROBADA,
-            importada=True,
-        )
-
-        cls.atractivo.version_publicada = cls.version_inicial
-
-        cls.atractivo.save()
-
-
-    def test_administrador_elimina_borrador(self):
-
-        version = crear_version(
-            self.atractivo.pk,
-            self.editor,
-        )
-
-        eliminar_borrador(
-            version.pk,
-            self.administrador,
-        )
-
-        self.assertFalse(
-            VersionAtractivo.objects.filter(
-                pk=version.pk
-            ).exists()
-        )
-
-        self.assertTrue(
-            EventoEditorial.objects.filter(
-                atractivo=self.atractivo,
-                version__isnull=True,
-                accion=EventoEditorial.Accion.ELIMINACION,
-            ).exists()
-        )
-
-
-    def test_editor_no_puede_eliminar_borrador(self):
-
-        version = crear_version(
-            self.atractivo.pk,
-            self.editor,
-        )
-
-        with self.assertRaises(PermissionDenied):
-
-            eliminar_borrador(
-                version.pk,
-                self.editor,
+    def test_siete_recientes_y_auditoria_completa_con_paginacion(self):
+        for indice in range(30):
+            EventoEditorial.objects.create(
+                atractivo=self.atractivo, version=self.version,
+                usuario=self.editor, accion=EventoEditorial.Accion.EDICION,
+                descripcion=f"Movimiento {indice}",
             )
-
-        self.assertTrue(
-            VersionAtractivo.objects.filter(
-                pk=version.pk
-            ).exists()
-        )
-
-
-    def test_no_elimina_version_pendiente(self):
-
-        version = crear_version(
-            self.atractivo.pk,
-            self.editor,
-        )
-
-        enviar_a_revision(
-            version.pk,
-            self.editor,
-        )
-
-        with self.assertRaises(ValidationError):
-
-            eliminar_borrador(
-                version.pk,
-                self.administrador,
-            )
-
-        self.assertTrue(
-            VersionAtractivo.objects.filter(
-                pk=version.pk
-            ).exists()
-        )
-
-
-    def test_no_elimina_version_publicada(self):
-
-        with self.assertRaises(ValidationError):
-
-            eliminar_borrador(
-                self.version_inicial.pk,
-                self.administrador,
-            )
-
-        self.assertTrue(
-            VersionAtractivo.objects.filter(
-                pk=self.version_inicial.pk
-            ).exists()
-        )
-
-
-    def test_editor_no_accede_por_post(self):
-
-        version = crear_version(
-            self.atractivo.pk,
-            self.editor,
-        )
 
         self.client.force_login(self.editor)
+        respuesta = self.client.get(reverse("atractivo_editar", args=[self.atractivo.pk]))
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertEqual(len(respuesta.context["eventos_recientes"]), 7)
+        self.assertContains(respuesta, "Movimiento 29")
+        self.assertNotContains(respuesta, "Movimiento 22")
 
+        detalle = self.client.get(reverse("version_detalle", args=[self.version.pk]))
+        self.assertContains(detalle, "Movimiento 29")
+        self.assertNotContains(detalle, "Movimiento 22")
+
+        auditoria = reverse("atractivo_auditoria", args=[self.atractivo.pk])
+        self.assertContains(self.client.get(auditoria), "Movimiento 29")
+        self.assertContains(self.client.get(f"{auditoria}?pagina=2"), "Movimiento 0")
+        self.assertEqual(self.atractivo.eventos_editoriales.count(), 30)
+
+    def test_auditoria_requiere_acceso_municipal_y_no_expone_borrado(self):
+        url = reverse("atractivo_auditoria", args=[self.atractivo.pk])
+        self.assertEqual(self.client.get(url).status_code, 302)
+        self.client.force_login(Usuario.objects.create_user(username="visitante", password="test"))
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.client.force_login(self.editor)
+        self.assertEqual(self.client.post(f"/gestion/versiones/{self.version.pk}/eliminar/").status_code, 404)
+        self.assertEqual(self.client.post(f"/gestion/atractivos/{self.atractivo.pk}/eliminar/").status_code, 404)
+        self.assertTrue(VersionAtractivo.objects.filter(pk=self.version.pk).exists())
+
+    def test_detecta_campos_y_contenido_dependiente(self):
+        antes = estado_de_version(self.version)
+        self.version.descripcion = "Descripción corregida"
+        self.version.save()
+        cambios = cambios_de_version(antes, estado_de_version(self.version))
+        self.assertEqual(cambios["Descripción"]["antes"], "Descripción")
+        self.assertEqual(cambios["Descripción"]["despues"], "Descripción corregida")
+        self.assertNotIn("Nombre", cambios)
+
+    def test_guardar_borrador_registra_diferencias_reales(self):
+        self.client.force_login(self.editor)
         respuesta = self.client.post(
-            reverse(
-                "version_eliminar",
-                kwargs={"version_id": version.pk},
-            )
+            reverse("version_editar", args=[self.version.pk]),
+            {
+                "nombre": "Quintay", "descripcion": "Nueva descripción",
+                "categoria": self.categoria.pk, "zona": Atractivo.Zona.QUINTAY,
+                "direccion": "Costanera 1",
+                "imagenes-TOTAL_FORMS": "0", "imagenes-INITIAL_FORMS": "0",
+                "secciones-TOTAL_FORMS": "1", "secciones-INITIAL_FORMS": "0",
+                "secciones-0-titulo": "Historia", "secciones-0-contenido": "Mar",
+                "secciones-0-orden": "1",
+                "recomendaciones-TOTAL_FORMS": "0", "recomendaciones-INITIAL_FORMS": "0",
+            },
         )
-
         self.assertEqual(
-            respuesta.status_code,
-            403,
+            respuesta.status_code, 302,
+            msg={nombre: respuesta.context[nombre].errors for nombre in ("form", "imagenes", "secciones", "recomendaciones")} if respuesta.context else None,
         )
-
-        self.assertTrue(
-            VersionAtractivo.objects.filter(
-                pk=version.pk
-            ).exists()
-        )
-
-
-    def test_boton_eliminar_borrador_ya_no_se_muestra(self):
-
-        version = crear_version(
-            self.atractivo.pk,
-            self.editor,
-        )
-
-        for usuario in (
-            self.editor,
-            self.administrador,
-        ):
-
-            self.client.force_login(usuario)
-
-            respuesta = self.client.get(
-                reverse(
-                    "version_detalle",
-                    kwargs={"version_id": version.pk},
-                )
-            )
-
-            self.assertNotContains(
-                respuesta,
-                "Eliminar borrador",
-            )
-
-
-    def test_administrador_elimina_por_post(self):
-
-        version = crear_version(
-            self.atractivo.pk,
-            self.editor,
-        )
-
-        self.client.force_login(
-            self.administrador
-        )
-
-        respuesta = self.client.post(
-            reverse(
-                "version_eliminar",
-                kwargs={"version_id": version.pk},
-            )
-        )
-
-        self.assertRedirects(
-            respuesta,
-            reverse(
-                "atractivo_editar",
-                kwargs={"pk": self.atractivo.pk},
-            ),
-        )
-
-        self.assertFalse(
-            VersionAtractivo.objects.filter(
-                pk=version.pk
-            ).exists()
-        )
-
-
-class EliminarAtractivoTests(TestCase):
-
-    @classmethod
-    def setUpTestData(cls):
-
-        call_command("configurar_roles", verbosity=0)
-
-        cls.editor = Usuario.objects.create_user(
-            username="editor_ficha",
-            password="ClaveEditorial2026!",
-            is_staff=False,
-        )
-
-        cls.editor.groups.add(
-            Group.objects.get(
-                name="Editores de contenido"
-            )
-        )
-
-        cls.administrador = Usuario.objects.create_user(
-            username="admin_ficha",
-            password="ClaveAdministrativa2026!",
-            is_staff=True,
-        )
-
-        cls.administrador.groups.add(
-            Group.objects.get(
-                name="Administradores"
-            )
-        )
-
-        cls.categoria = Categoria.objects.create(
-            nombre="Tradiciones",
-            activa=True,
-        )
-
-        cls.borrador = Atractivo.objects.create(
-            nombre="Ficha solo borrador",
-            descripcion="Nunca publicada",
-            categoria=cls.categoria,
-            publicado=False,
-        )
-
-        VersionAtractivo.objects.create(
-            atractivo=cls.borrador,
-            numero_version=1,
-            nombre=cls.borrador.nombre,
-            descripcion=cls.borrador.descripcion,
-            categoria=cls.categoria,
-            zona=cls.borrador.zona,
-            estado=VersionAtractivo.Estado.BORRADOR,
-            creado_por=cls.editor,
-        )
-
-        cls.publicado = Atractivo.objects.create(
-            nombre="Ficha publicada",
-            descripcion="Visible en el sitio",
-            categoria=cls.categoria,
-            publicado=True,
-        )
-
-        cls.version_publicada = VersionAtractivo.objects.create(
-            atractivo=cls.publicado,
-            numero_version=1,
-            nombre=cls.publicado.nombre,
-            descripcion=cls.publicado.descripcion,
-            categoria=cls.categoria,
-            zona=cls.publicado.zona,
-            estado=VersionAtractivo.Estado.APROBADA,
-            importada=True,
-        )
-
-        cls.publicado.version_publicada = cls.version_publicada
-
-        cls.publicado.save()
-
-        cls.retirado = Atractivo.objects.create(
-            nombre="Ficha retirada",
-            descripcion="Publicada y luego retirada",
-            categoria=cls.categoria,
-            publicado=False,
-        )
-
-        cls.version_retirada = VersionAtractivo.objects.create(
-            atractivo=cls.retirado,
-            numero_version=1,
-            nombre=cls.retirado.nombre,
-            descripcion=cls.retirado.descripcion,
-            categoria=cls.categoria,
-            zona=cls.retirado.zona,
-            estado=VersionAtractivo.Estado.APROBADA,
-            importada=True,
-        )
-
-        cls.retirado.version_publicada = cls.version_retirada
-
-        cls.retirado.save()
-
-
-    def test_administrador_elimina_ficha_sin_publicar(self):
-
-        self.client.force_login(
-            self.administrador
-        )
-
-        respuesta = self.client.post(
-            reverse(
-                "atractivo_eliminar",
-                kwargs={"pk": self.borrador.pk},
-            )
-        )
-
-        self.assertRedirects(
-            respuesta,
-            reverse("gestion_atractivos"),
-        )
-
-        self.assertFalse(
-            Atractivo.objects.filter(
-                pk=self.borrador.pk
-            ).exists()
-        )
-
-        self.assertFalse(
-            VersionAtractivo.objects.filter(
-                atractivo_id=self.borrador.pk
-            ).exists()
-        )
-
-
-    def test_editor_no_elimina_ficha(self):
-
-        self.client.force_login(self.editor)
-
-        respuesta = self.client.post(
-            reverse(
-                "atractivo_eliminar",
-                kwargs={"pk": self.borrador.pk},
-            )
-        )
-
-        self.assertEqual(
-            respuesta.status_code,
-            403,
-        )
-
-        self.assertTrue(
-            Atractivo.objects.filter(
-                pk=self.borrador.pk
-            ).exists()
-        )
-
-
-    def test_no_elimina_ficha_publicada(self):
-
-        self.client.force_login(
-            self.administrador
-        )
-
-        respuesta = self.client.post(
-            reverse(
-                "atractivo_eliminar",
-                kwargs={"pk": self.publicado.pk},
-            )
-        )
-
-        self.assertRedirects(
-            respuesta,
-            reverse(
-                "atractivo_editar",
-                kwargs={"pk": self.publicado.pk},
-            ),
-        )
-
-        self.assertTrue(
-            Atractivo.objects.filter(
-                pk=self.publicado.pk
-            ).exists()
-        )
-
-
-    def test_administrador_elimina_ficha_retirada(self):
-
-        self.client.force_login(
-            self.administrador
-        )
-
-        respuesta = self.client.post(
-            reverse(
-                "atractivo_eliminar",
-                kwargs={"pk": self.retirado.pk},
-            )
-        )
-
-        self.assertRedirects(
-            respuesta,
-            reverse("gestion_atractivos"),
-        )
-
-        self.assertFalse(
-            Atractivo.objects.filter(
-                pk=self.retirado.pk
-            ).exists()
-        )
-
-
-    def test_botones_solo_para_administrador_y_fichas_sin_publicar(self):
-
-        url_borrador = reverse(
-            "atractivo_eliminar",
-            kwargs={"pk": self.borrador.pk},
-        )
-
-        url_publicado = reverse(
-            "atractivo_eliminar",
-            kwargs={"pk": self.publicado.pk},
-        )
-
-        url_retirado = reverse(
-            "atractivo_eliminar",
-            kwargs={"pk": self.retirado.pk},
-        )
-
-        self.client.force_login(self.editor)
-
-        respuesta = self.client.get(
-            reverse("gestion_atractivos")
-        )
-
-        self.assertNotContains(respuesta, url_borrador)
-
-        self.assertNotContains(respuesta, url_retirado)
-
-        self.client.force_login(
-            self.administrador
-        )
-
-        respuesta = self.client.get(
-            reverse("gestion_atractivos")
-        )
-
-        self.assertContains(respuesta, url_borrador)
-
-        self.assertContains(respuesta, url_retirado)
-
-        self.assertNotContains(respuesta, url_publicado)
-
-
-    def test_resumen_no_lista_fichas_no_publicadas(self):
-
-        url_borrador = reverse(
-            "atractivo_eliminar",
-            kwargs={"pk": self.borrador.pk},
-        )
-
-        self.client.force_login(
-            self.administrador
-        )
-
-        respuesta = self.client.get(
-            reverse("gestion_dashboard")
-        )
-
-        self.assertNotContains(
-            respuesta,
-            self.borrador.nombre,
-        )
-
-        self.assertNotContains(respuesta, url_borrador)
-
-        self.assertContains(
-            respuesta,
-            "No publicados",
-        )
+        evento = self.atractivo.eventos_editoriales.get(accion="edicion")
+        self.assertEqual(evento.detalles["Descripción"]["antes"], "Descripción")
+        self.assertEqual(evento.detalles["Descripción"]["despues"], "Nueva descripción")
+        self.assertIn("Historia", evento.detalles["Secciones"]["despues"])
+        self.assertEqual(self.client.get(reverse("atractivo_auditoria", args=[self.atractivo.pk])).status_code, 200)
 
 
 class ListadoAtractivosTests(TestCase):

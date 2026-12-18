@@ -198,55 +198,6 @@ def gestion_atractivos(request):
     )
 
 # ==================================================
-# ELIMINAR ATRACTIVO
-# ==================================================
-
-@requiere_permiso(es_administrador)
-@transaction.atomic
-def atractivo_eliminar(request, pk):
-
-    atractivo = get_object_or_404(
-        Atractivo.objects.select_for_update(),
-        pk=pk,
-    )
-
-    # Solo se eliminan fichas que no estén publicadas en este momento.
-    # Las retiradas sí se pueden borrar, pero se advierte que se pierde
-    # también su historial editorial.
-    if atractivo.publicado:
-
-        messages.error(
-            request,
-            "No puedes eliminar una ficha publicada. "
-            "Retírala primero si quieres eliminarla.",
-        )
-
-        return redirect(
-            "atractivo_editar",
-            pk=pk,
-        )
-
-    if request.method == "POST":
-
-        atractivo.delete()
-
-        messages.success(
-            request,
-            "Atractivo eliminado correctamente.",
-        )
-
-        return redirect("gestion_atractivos")
-
-    return render(
-        request,
-        "gestion/atractivo_confirm_delete.html",
-        {
-            "atractivo": atractivo,
-        },
-    )
-
-
-# ==================================================
 # LISTADO DE USUARIOS
 # ==================================================
 

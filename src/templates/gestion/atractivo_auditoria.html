@@ -1,0 +1,40 @@
+{% extends "gestion/base_gestion.html" %}
+{% block titulo %}Auditoría de {{ atractivo.nombre }}{% endblock %}
+{% block content %}
+  <nav class="g-breadcrumb" aria-label="Ruta de navegación">
+    <a href="{% url 'gestion_atractivos' %}">Atractivos</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'atractivo_editar' atractivo.pk %}">{{ atractivo.nombre }}</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Auditoría completa</span>
+  </nav>
+  <div class="g-page-head">
+    <div>
+      <h1>Auditoría completa</h1>
+      <p>{{ atractivo.nombre }} · {{ pagina.paginator.count }} evento{{ pagina.paginator.count|pluralize:"s" }}. Se conservan todas las páginas del historial.</p>
+    </div>
+    <a href="{% url 'atractivo_editar' atractivo.pk %}">← Volver a la ficha</a>
+  </div>
+  <div class="g-card g-dash-block">
+    {% if pagina.object_list %}
+      <ul class="g-history">
+        {% for evento in pagina %}
+          {% include "gestion/_evento_auditoria.html" %}
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>No existen movimientos registrados para este atractivo.</p>
+    {% endif %}
+  </div>
+  {% if pagina.paginator.num_pages > 1 %}
+    <nav class="g-action-row" aria-label="Páginas de auditoría">
+      {% if pagina.has_previous %}
+        <a href="?pagina={{ pagina.previous_page_number }}">← Anterior</a>
+      {% endif %}
+      <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+      {% if pagina.has_next %}
+        <a href="?pagina={{ pagina.next_page_number }}">Siguiente →</a>
+      {% endif %}
+    </nav>
+  {% endif %}
+{% endblock %}

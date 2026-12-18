@@ -68,6 +68,14 @@ def quintay(request):
     return render(request, "quintay.html")
 
 
+def mapa_quintay(request):
+    return render(request, "mapa-quintay.html")
+
+
+def servicios_turisticos(request):
+    return render(request, "servicios-turisticos.html")
+
+
 def ruta_vino(request):
     return render(request, "ruta-vino.html")
 

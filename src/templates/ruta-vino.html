@@ -1,4 +1,4 @@
-﻿{% load static %}
+{% load static %}
 <!doctype html>
 <html lang="es">
 <head>
@@ -50,6 +50,8 @@
       <a href="{% url 'quintay' %}" data-i18n="nav.quintay">Quintay</a>
       <a href="{% url 'como_llegar' %}" data-i18n="nav.directions">Cómo llegar</a>
       <a href="{% url 'noticias' %}" data-i18n="nav.news">Noticias</a>
+      <a href="{% url 'servicios_turisticos' %}" data-i18n="nav.services">Servicios turísticos</a>
+      <a href="{% url 'clima' %}" data-i18n="nav.weather">Clima</a>
       <div class="language-control">
         <label for="language-switcher" data-i18n="language.label">Idioma</label>
         <select id="language-switcher" data-language-switcher data-i18n-attr="aria-label:language.label">
@@ -387,6 +389,8 @@
         <a href="{% url 'quintay' %}" data-i18n="nav.quintay">Quintay</a>
         <a href="{% url 'como_llegar' %}" data-i18n="nav.directions">Cómo llegar</a>
         <a href="{% url 'noticias' %}" data-i18n="nav.news">Noticias</a>
+      <a href="{% url 'servicios_turisticos' %}" data-i18n="nav.services">Servicios turísticos</a>
+      <a href="{% url 'clima' %}" data-i18n="nav.weather">Clima</a>
       </nav>
     </div>
 

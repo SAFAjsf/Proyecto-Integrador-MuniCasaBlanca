@@ -1,0 +1,23 @@
+<li class="g-history-item">
+  <span class="g-history-date">{{ evento.fecha|date:"d/m/Y H:i" }}</span>
+  <span class="g-history-action">{{ evento.get_accion_display }}</span>
+  <span class="g-history-user">{{ evento.usuario|default:"Sistema" }}</span>
+  {% if evento.version %}
+    <a href="{% url 'version_detalle' evento.version_id %}">Versión {{ evento.version.numero_version }}</a>
+  {% else %}
+    <span>Versión no disponible</span>
+  {% endif %}
+  {% if evento.descripcion %}<p class="g-history-desc">{{ evento.descripcion }}</p>{% endif %}
+  {% if evento.detalles %}
+    <details>
+      <summary>Ver campos modificados</summary>
+      <dl>
+        {% for campo, valores in evento.detalles.items %}
+          <dt><strong>{{ campo }}</strong></dt>
+          <dd>Antes: {{ valores.antes|default:"(vacío)"|linebreaksbr }}</dd>
+          <dd>Después: {{ valores.despues|default:"(vacío)"|linebreaksbr }}</dd>
+        {% endfor %}
+      </dl>
+    </details>
+  {% endif %}
+</li>

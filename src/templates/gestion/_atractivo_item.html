@@ -45,13 +45,7 @@
         </a>
       {% endif %}
 
-      {% if es_administrador and not atractivo.publicado %}
-        <a
-          class="g-list-danger"
-          href="{% url 'atractivo_eliminar' atractivo.pk %}"
-          aria-label="Eliminar la ficha {{ atractivo.nombre }}"
-        >Eliminar</a>
-      {% endif %}
+      <a href="{% url 'atractivo_auditoria' atractivo.pk %}">Auditoría completa</a>
     </div>
 
   </div>

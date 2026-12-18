@@ -22,7 +22,7 @@
         {% endif %}
       </div>
 
-      <p>Historial editorial de la ficha. Cada cambio se guarda como una versión.</p>
+      <p>Versiones y cambios editoriales de esta ficha.</p>
     </div>
 
     {% if atractivo.publicado %}
@@ -77,11 +77,9 @@
           </form>
         {% endif %}
 
-        {% if es_administrador and not atractivo.publicado %}
-          <a class="button button-light g-btn-danger" href="{% url 'atractivo_eliminar' atractivo.pk %}">
-            Eliminar ficha
-          </a>
-        {% endif %}
+        <a class="button button-light" href="{% url 'atractivo_auditoria' atractivo.pk %}">
+          Auditoría completa
+        </a>
 
       </div>
 
@@ -161,6 +159,23 @@
 
     {% endif %}
 
+  </div>
+
+  <div class="g-card g-dash-block">
+    <div class="g-section-head">
+      <h2>Últimos 7 cambios</h2>
+      <p>{{ total_eventos }} evento{{ total_eventos|pluralize:"s" }} registrado{{ total_eventos|pluralize:"s" }}. El historial completo permanece disponible.</p>
+    </div>
+    {% if eventos_recientes %}
+      <ul class="g-history">
+        {% for evento in eventos_recientes %}
+          {% include "gestion/_evento_auditoria.html" %}
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>Aún no hay movimientos registrados para esta ficha.</p>
+    {% endif %}
+    <a href="{% url 'atractivo_auditoria' atractivo.pk %}">Ver auditoría completa →</a>
   </div>
 
   <p class="g-back">

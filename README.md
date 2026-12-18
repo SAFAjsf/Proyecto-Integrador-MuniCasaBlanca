@@ -26,6 +26,7 @@ turísticos mediante un flujo editorial controlado.
 
 - Catálogo dinámico de atractivos turísticos.
 - Información turística de Casablanca y Quintay.
+- Mapa interactivo de 15 lugares de Quintay y directorio de servicios turísticos.
 - Información histórica y patrimonial.
 - Información sobre gastronomía, viñas y turismo.
 - Pronóstico meteorológico de tres días mediante WeatherAPI.
@@ -44,6 +45,8 @@ turísticos mediante un flujo editorial controlado.
 - Aprobación y publicación de contenidos.
 - Retiro de publicaciones.
 - Registro de eventos de auditoría.
+- Siete movimientos recientes por atractivo y consulta paginada de la auditoría completa.
+- Detalle de campos modificados en las ediciones realizadas desde esta versión.
 
 ## Tecnologías utilizadas
 
@@ -219,12 +222,27 @@ http://127.0.0.1:8000/
 | `/historia/` | Historia de Casablanca |
 | `/vinas/` | Valle y viñas |
 | `/quintay/` | Información de Quintay |
+| `/quintay/mapa/` | Mapa turístico interactivo de Quintay |
+| `/servicios-turisticos/` | Directorio turístico inicial |
 | `/noticias/` | Noticias |
 | `/como-llegar/` | Información de acceso |
 | `/ruta-vino/` | Información sobre la ruta del vino |
 | `/cuentas/login/` | Acceso municipal |
 | `/gestion/` | Panel de gestión |
+| `/gestion/atractivos/<id>/auditoria/` | Historial editorial completo de una ficha |
 | `/admin/` | Administración de Django |
+
+El panel muestra los siete movimientos más recientes de cada atractivo;
+el enlace «Auditoría completa» permite consultar todos los registros,
+incluidos los de sus borradores. Las acciones anteriores a esta actualización
+conservan la descripción que tenían. Las ediciones nuevas registran también
+los valores anteriores y posteriores de campos, imágenes, secciones y
+recomendaciones. Se deshabilitaron en el panel los borrados de borradores y
+fichas para preservar la relación entre versiones y eventos.
+
+El mapa utiliza datos locales del material turístico municipal y el directorio
+parte del folleto QR entregado al proyecto. Confirmar contenidos y datos de
+contacto antes de su publicación institucional.
 
 ## API REST
 
@@ -307,9 +325,9 @@ python manage.py check
 python manage.py test -v 2
 ```
 
-La última ejecución validada obtuvo 47 pruebas exitosas,
-incluyendo pruebas del flujo editorial, los permisos
-y la integración meteorológica.
+La última ejecución validada obtuvo 64 pruebas exitosas,
+incluyendo pruebas del flujo editorial, la auditoría,
+los permisos, las páginas nuevas y la integración meteorológica.
 
 Las pruebas meteorológicas utilizan respuestas simuladas,
 por lo que no consumen la cuota de WeatherAPI.

@@ -32,6 +32,7 @@ def registrar_evento(
     usuario,
     accion,
     descripcion="",
+    detalles=None,
 ):
     return EventoEditorial.objects.create(
         atractivo=atractivo,
@@ -39,6 +40,7 @@ def registrar_evento(
         usuario=usuario,
         accion=accion,
         descripcion=descripcion,
+        detalles=detalles or {},
     )
 
 
@@ -385,52 +387,6 @@ def aprobar_version(version_id, usuario):
     )
 
     return version
-
-
-# ==================================================
-# ELIMINAR BORRADOR
-# ==================================================
-
-@transaction.atomic
-def eliminar_borrador(version_id, usuario):
-
-    if not es_administrador(usuario):
-        raise PermissionDenied(
-            "No tienes permisos para eliminar borradores."
-        )
-
-    atractivo, version = obtener_version_bloqueada(
-        version_id
-    )
-
-    # Solo borradores: no pendientes, observadas ni publicadas.
-    if version.estado != VersionAtractivo.Estado.BORRADOR:
-        raise ValidationError(
-            "Solo se pueden eliminar versiones en estado borrador."
-        )
-
-    # Protección extra: nunca borrar la versión pública.
-    if atractivo.version_publicada_id == version.pk:
-        raise ValidationError(
-            "No puedes eliminar la versión publicada."
-        )
-
-    numero = version.numero_version
-
-    # Las imágenes de la versión comparten el archivo físico con el
-    # atractivo, así que no se eliminan los archivos del disco:
-    # solo las filas de la base de datos.
-    version.delete()
-
-    registrar_evento(
-        atractivo=atractivo,
-        version=None,
-        usuario=usuario,
-        accion=EventoEditorial.Accion.ELIMINACION,
-        descripcion=(
-            f"Eliminación del borrador de la versión {numero}."
-        ),
-    )
 
 
 # ==================================================
