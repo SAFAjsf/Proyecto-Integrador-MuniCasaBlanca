@@ -1,0 +1,86 @@
+[
+{
+  "model": "catalog.noticia",
+  "pk": 1,
+  "fields": {
+    "titulo": "Fiesta Navideña de Casablanca: actividades familiares el 20 de diciembre",
+    "resumen": "El frontis del Centro Cultural recibirá una tarde gratuita de juegos, espectáculos infantiles y sorpresas el domingo 20 de diciembre.",
+    "contenido": "La Municipalidad invita a las familias a la Fiesta Navideña 2026, programada para el domingo 20 de diciembre entre las 15:00 y las 20:00 horas en el frontis del Centro Cultural de Casablanca. La entrada es gratuita.\r\n\r\nLa jornada contempla juegos inflables, taca tacas, mesas de aire, espacios para niños pequeños, pintacaritas, espectáculos infantiles, concursos y entrega de regalos.\r\n\r\nConsulta la publicación municipal antes de ir, por si cambia la programación.",
+    "categoria": "eventos",
+    "imagen": "noticias/vinacasablancanoticia3.PNG",
+    "fuente_url": "https://www.instagram.com/p/Dg8Q_X7BPjK/",
+    "publicada": true,
+    "fecha_publicacion": "2026-12-18T17:02:12.862Z",
+    "fecha_actualizacion": "2026-12-18T17:02:12.862Z"
+  }
+},
+{
+  "model": "catalog.noticia",
+  "pk": 2,
+  "fields": {
+    "titulo": "Viñas Puertas Abiertas invita a conocer Kingston Family Vineyard",
+    "resumen": "La visita del martes 22 de diciembre propone conocer la historia de la viña y el proceso de elaboración de sus vinos.",
+    "contenido": "La Oficina de Turismo de Casablanca y la Asociación de Empresarios Vitivinícolas del Valle de Casablanca convocan a una nueva experiencia de Viñas Puertas Abiertas en Kingston Family Vineyard.\r\n\r\nLa publicación anuncia un recorrido para conocer la historia familiar de la viña, sus prácticas productivas y la elaboración de vinos, seguido de una degustación. El encuentro está previsto para el martes 22 de diciembre: salida a las 10:00 y regreso a las 12:00 horas, con punto de encuentro en el Centro Cultural de Casablanca.\r\n\r\nRevisa la publicación original y confirma disponibilidad de cupos con la organización antes de asistir.",
+    "categoria": "enoturismo",
+    "imagen": "noticias/vinacasablancanoticia1.PNG",
+    "fuente_url": "https://www.instagram.com/p/Dg-ubuxBbDk/",
+    "publicada": true,
+    "fecha_publicacion": "2026-12-18T17:02:34.484Z",
+    "fecha_actualizacion": "2026-12-18T17:02:34.484Z"
+  }
+},
+{
+  "model": "catalog.noticia",
+  "pk": 3,
+  "fields": {
+    "titulo": "El III Encuentro de Turismo Casablanca abordó identidad e innovación",
+    "resumen": "Representantes públicos, privados y organizaciones locales compartieron propuestas para proyectar el turismo del territorio.",
+    "contenido": "El III Encuentro de Turismo Casablanca 2026 reunió a actores del sector para conversar sobre la identidad local, la innovación y el futuro del destino.\r\n\r\nEl programa trató la proyección de la Zona de Interés Turístico (ZOIT), la construcción de relatos turísticos propios y experiencias vinculadas a la pesca responsable. También se realizó un conversatorio con representantes de asociaciones gremiales.\r\n\r\nSegún la Municipalidad, la jornada destacó la colaboración entre instituciones, emprendimientos y organizaciones como base para un turismo sostenible.",
+    "categoria": "turismo",
+    "imagen": "noticias/vinacasablancanoticia2.PNG",
+    "fuente_url": "https://municipalidadcasablanca.cl/index.php?Itemid=109&catid=8&id=1783:iii-encuentro-de-turismo-casablanca-2026-reunio-a-representantes-del-sector-para-reflexionar-sobre-la-identidad-y-el-futuro-turistico-del-territorio&option=com_content&view=article",
+    "publicada": true,
+    "fecha_publicacion": "2026-12-18T17:00:37.427Z",
+    "fecha_actualizacion": "2026-12-18T17:00:37.427Z"
+  }
+},
+{
+  "model": "catalog.noticiapublicada",
+  "pk": 1,
+  "fields": {
+    "noticia": 2,
+    "titulo": "Viñas Puertas Abiertas invita a conocer Kingston Family Vineyard",
+    "resumen": "La visita del martes 22 de diciembre propone conocer la historia de la viña y el proceso de elaboración de sus vinos.",
+    "contenido": "La Oficina de Turismo de Casablanca y la Asociación de Empresarios Vitivinícolas del Valle de Casablanca convocan a una nueva experiencia de Viñas Puertas Abiertas en Kingston Family Vineyard.\r\n\r\nLa publicación anuncia un recorrido para conocer la historia familiar de la viña, sus prácticas productivas y la elaboración de vinos, seguido de una degustación. El encuentro está previsto para el martes 22 de diciembre: salida a las 10:00 y regreso a las 12:00 horas, con punto de encuentro en el Centro Cultural de Casablanca.\r\n\r\nRevisa la publicación original y confirma disponibilidad de cupos con la organización antes de asistir.",
+    "categoria": "enoturismo",
+    "imagen": "noticias/vinacasablancanoticia1.PNG",
+    "fuente_url": "https://www.instagram.com/p/Dg-ubuxBbDk/"
+  }
+},
+{
+  "model": "catalog.noticiapublicada",
+  "pk": 2,
+  "fields": {
+    "noticia": 3,
+    "titulo": "El III Encuentro de Turismo Casablanca abordó identidad e innovación",
+    "resumen": "Representantes públicos, privados y organizaciones locales compartieron propuestas para proyectar el turismo del territorio.",
+    "contenido": "El III Encuentro de Turismo Casablanca 2026 reunió a actores del sector para conversar sobre la identidad local, la innovación y el futuro del destino.\r\n\r\nEl programa trató la proyección de la Zona de Interés Turístico (ZOIT), la construcción de relatos turísticos propios y experiencias vinculadas a la pesca responsable. También se realizó un conversatorio con representantes de asociaciones gremiales.\r\n\r\nSegún la Municipalidad, la jornada destacó la colaboración entre instituciones, emprendimientos y organizaciones como base para un turismo sostenible.",
+    "categoria": "turismo",
+    "imagen": "noticias/vinacasablancanoticia2.PNG",
+    "fuente_url": "https://municipalidadcasablanca.cl/index.php?Itemid=109&catid=8&id=1783:iii-encuentro-de-turismo-casablanca-2026-reunio-a-representantes-del-sector-para-reflexionar-sobre-la-identidad-y-el-futuro-turistico-del-territorio&option=com_content&view=article"
+  }
+},
+{
+  "model": "catalog.noticiapublicada",
+  "pk": 3,
+  "fields": {
+    "noticia": 1,
+    "titulo": "Fiesta Navideña de Casablanca: actividades familiares el 20 de diciembre",
+    "resumen": "El frontis del Centro Cultural recibirá una tarde gratuita de juegos, espectáculos infantiles y sorpresas el domingo 20 de diciembre.",
+    "contenido": "La Municipalidad invita a las familias a la Fiesta Navideña 2026, programada para el domingo 20 de diciembre entre las 15:00 y las 20:00 horas en el frontis del Centro Cultural de Casablanca. La entrada es gratuita.\r\n\r\nLa jornada contempla juegos inflables, taca tacas, mesas de aire, espacios para niños pequeños, pintacaritas, espectáculos infantiles, concursos y entrega de regalos.\r\n\r\nConsulta la publicación municipal antes de ir, por si cambia la programación.",
+    "categoria": "eventos",
+    "imagen": "noticias/vinacasablancanoticia3.PNG",
+    "fuente_url": "https://www.instagram.com/p/Dg8Q_X7BPjK/"
+  }
+}
+]

@@ -6,8 +6,9 @@ from django.test import TestCase
 from django.urls import reverse
 from django.test import override_settings
 from tempfile import TemporaryDirectory
+from urllib.parse import urlsplit
 
-from .models import Noticia
+from .models import Noticia, NoticiaPublicada
 
 
 class NoticiasTests(TestCase):
@@ -62,6 +63,7 @@ class NoticiasTests(TestCase):
         self.client.post(reverse("noticia_retirar", args=[self.noticia.pk]))
         self.assertEqual(self.client.get(reverse("noticia-list")).json(), [])
 
+
     def test_visitante_no_accede_al_panel(self):
         response = self.client.get(reverse("gestion_noticias"))
         self.assertEqual(response.status_code, 302)
@@ -89,3 +91,22 @@ class NoticiasTests(TestCase):
         call_command("cargar_noticias_iniciales", verbosity=0)
         self.assertEqual(Noticia.objects.count(), 4)
         self.assertEqual(self.client.get(reverse("noticia-list")).json(), [])
+
+
+class NoticiasPublicadasFixtureTests(TestCase):
+    def test_importacion_muestra_las_tres_noticias_publicadas(self):
+        call_command("loaddata", "noticias_publicadas", verbosity=0)
+
+        self.assertEqual(Noticia.objects.filter(publicada=True).count(), 3)
+        self.assertEqual(NoticiaPublicada.objects.count(), 3)
+        response = self.client.get(reverse("noticia-list"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.json()), 3)
+        titulos = {item["titulo"]["es"] for item in response.json()}
+        self.assertTrue(any("Fiesta Navideña" in titulo for titulo in titulos))
+        imagenes = [item["imagen"] for item in response.json() if item["imagen"]]
+        self.assertEqual(len(imagenes), 3)
+        for url in imagenes:
+            imagen = self.client.get(urlsplit(url).path)
+            self.assertEqual(imagen.status_code, 200)
+            imagen.close()

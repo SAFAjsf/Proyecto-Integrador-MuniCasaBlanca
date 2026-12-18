@@ -68,8 +68,8 @@ El sistema utiliza una arquitectura web centralizada basada
 en Django, responsable de la lógica de negocio, la gestión
 de datos, la autenticación y la publicación de contenidos.
 
-El frontend consume los datos del catálogo y del servicio
-meteorológico mediante las funcionalidades del backend.
+El frontend consume los datos del catálogo, las noticias publicadas
+y el servicio meteorológico mediante las funcionalidades del backend.
 
 El servicio meteorológico consulta WeatherAPI desde el servidor,
 protegiendo las credenciales y aplicando una caché de 15 minutos.
@@ -204,7 +204,18 @@ Los contenidos importados corresponden a datos iniciales de
 demostración y deben ser validados institucionalmente antes
 de su utilización oficial.
 
-### 10. Ejecutar el servidor
+### 10. Cargar las noticias publicadas incluidas en el proyecto
+
+```powershell
+python manage.py loaddata noticias_publicadas
+```
+
+Se importan tres noticias con su estado publicado y la versión visible
+en el portal. Ejecútalo solo en una instalación nueva, después de `migrate`.
+Si la instalación ya tiene noticias, este archivo podría reemplazar registros
+con los mismos identificadores.
+
+### 11. Ejecutar el servidor
 
 ```powershell
 python manage.py runserver
@@ -303,23 +314,62 @@ los eventos relevantes mediante auditoría editorial.
 ### Noticias
 
 Desde `/gestion/noticias/`, un editor redacta el titular, resumen,
-contenido, categoría, enlace de origen e imagen opcional. Queda como borrador hasta
-que un administrador pulse «Publicar». Las ediciones posteriores
+contenido, categoría, enlace de origen e imagen opcional. Queda como
+borrador hasta que un administrador pulse «Publicar». Las ediciones posteriores
 no alteran el texto visible hasta una nueva publicación; «Retirar»
 lo quita del sitio. La portada y `/noticias/` muestran únicamente
-las publicaciones activas. Tras aplicar las migraciones, se pueden
-cargar tres noticias redactadas a partir de publicaciones municipales como
-borradores para revisión:
+las publicaciones activas. En una instalación nueva, las tres noticias
+publicadas del proyecto se cargan desde `src/` con:
 
-```bash
-python src/manage.py cargar_noticias_iniciales
+```powershell
+python manage.py loaddata noticias_publicadas
 ```
 
-El comando es repetible y no cambia los borradores ya editados. Las
-noticias no aparecen públicamente hasta que un administrador las apruebe
-desde `/gestion/noticias/`. La Fiesta Navideña y la visita a Kingston son
-convocatorias de diciembre de 2026: revísalas antes de publicar y retíralas
-cuando terminen. El encuentro de turismo está redactado como noticia pasada.
+No ejecutes `cargar_noticias_iniciales` después: su contenido ya está incluido.
+La Fiesta Navideña y la visita a Kingston son convocatorias de diciembre
+de 2026: revísalas y retíralas cuando terminen. El encuentro de turismo
+está redactado como noticia pasada.
+La imagen navideña incluida se recreó a partir de la captura de la
+publicación del 20 de diciembre; si dispones del afiche oficial original,
+puedes reemplazarla desde el panel y volver a publicar la noticia.
+
+### Noticias en otra instalación
+
+Cada instalación usa su propia base SQLite (`src/db.sqlite3`), que Git
+excluye. Clonar el repositorio transfiere el archivo de noticias, pero no
+lo carga automáticamente: ejecuta `python manage.py migrate` y después
+`python manage.py loaddata noticias_publicadas` desde `src/`. Las tres
+noticias quedarán visibles en `/noticias/`. Si la base ya contiene noticias,
+no cargues el archivo sin revisar antes posibles identificadores repetidos.
+
+Para trasladar **exactamente tus noticias actuales**, incluidas las ediciones
+y el estado publicado o retirado, exporta únicamente ambos modelos desde
+`src/` de la instalación de origen:
+
+```powershell
+$exportacion = Join-Path $env:USERPROFILE "Downloads\casablanca-noticias.json"
+python -X utf8 manage.py dumpdata catalog.Noticia catalog.NoticiaPublicada --indent 2 --output $exportacion
+```
+
+Copia ese archivo a la nueva instalación. En el destino, desde `src/`,
+aplica las migraciones y carga el archivo en lugar de la carga incluida
+en el proyecto:
+
+```powershell
+python manage.py migrate
+python manage.py configurar_roles
+$exportacion = Join-Path $env:USERPROFILE "Downloads\casablanca-noticias.json"
+python manage.py loaddata $exportacion
+```
+
+Usa este procedimiento en una base que aún no tenga noticias. Repetir
+`loaddata` puede reemplazar ediciones hechas después de la exportación.
+Si subiste imágenes para noticias, copia también `src/media/noticias/` al
+mismo directorio de la instalación de destino: el JSON guarda rutas,
+pero no los archivos de imagen. La carga incluida en el proyecto trae
+sus imágenes iniciales; la exportación de nuevas noticias no las incorpora.
+Las cuentas municipales se crean por separado; no forman parte de esta
+exportación.
 
 ## Servicio meteorológico
 
@@ -343,16 +393,15 @@ Atribución: [WeatherAPI.com](https://www.weatherapi.com/).
 
 ## Pruebas automatizadas
 
-Desde el directorio backend:
+Desde el directorio `src/`:
 
 ```powershell
 python manage.py check
 python manage.py test -v 2
 ```
 
-La última ejecución validada obtuvo 64 pruebas exitosas,
-incluyendo pruebas del flujo editorial, la auditoría,
-los permisos, las páginas nuevas y la integración meteorológica.
+La batería cubre el flujo editorial, la auditoría, los permisos,
+las noticias, las páginas públicas y la integración meteorológica.
 
 Las pruebas meteorológicas utilizan respuestas simuladas,
 por lo que no consumen la cuota de WeatherAPI.

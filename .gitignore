@@ -3,5 +3,10 @@ __pycache__/
 *.py[cod]
 src/.env
 src/db.sqlite3
-src/media/
+src/media/*
+!src/media/noticias/
+src/media/noticias/*
+!src/media/noticias/vinacasablancanoticia1.webp
+!src/media/noticias/vinacasablancanoticia2.webp
+!src/media/noticias/fiesta_navidad_20.png
 src/staticfiles/
